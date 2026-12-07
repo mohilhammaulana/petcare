@@ -11,6 +11,11 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        // Akun dengan password tetap hanya untuk lingkungan demo dan pengujian.
+        if (!app()->environment(['local', 'testing'])) {
+            return;
+        }
+
         $accounts = [
             [
                 'name' => 'Administrator',

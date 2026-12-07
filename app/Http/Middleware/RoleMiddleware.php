@@ -14,11 +14,11 @@ class RoleMiddleware
         string ...$roles
     ): Response
     {
-        if (!$request->user()) {
+        if (! $request->user()) {
             return redirect()->route('login');
         }
 
-        if (!in_array(
+        if (! in_array(
             $request->user()->role?->name,
             $roles,
             true

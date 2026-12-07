@@ -2,7 +2,7 @@
 
 @section('title', 'Login')
 
-@section('content')
+@section('authContent')
 
     <h2>Masuk ke akun</h2>
 
@@ -29,7 +29,7 @@
                autocomplete="current-password"
                required>
 
-        <button type="submit">Login</button>
+        <button type="submit" class="btn">Login</button>
 
     </form>
 

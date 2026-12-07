@@ -1,31 +1,11 @@
-@extends('layouts.auth')
-
+@extends('layouts.packages')
 @section('title', 'Dashboard Admin')
-
 @section('content')
-
-    <h2>Dashboard Admin</h2>
-
-    <p>Selamat datang, {{ auth()->user()->name }}!</p>
-
-    <p>Role: {{ auth()->user()->role->name }}</p>
-
-    <hr>
-
-    <p>Fitur Admin:</p>
-
-    <ul>
-        <li>Kelola paket perawatan</li>
-        <li>Kelola jenis hewan</li>
-        <li>Kelola kamar penitipan</li>
-        <li>Konfirmasi pemesanan</li>
-        <li>Verifikasi pembayaran</li>
-        <li>Laporan transaksi</li>
-    </ul>
-
-    <form action="{{ route('logout') }}" method="POST">
-        @csrf
-        <button type="submit">Logout</button>
-    </form>
-
+    <div class="heading"><div><p class="eyebrow">Dashboard / Admin</p><h1>Selamat datang, {{ auth()->user()->name }}</h1><p class="muted">Role: {{ auth()->user()->role->name }}</p></div></div>
+    <div class="panel"><h2>Fitur tersedia</h2><a class="btn" href="{{ route('admin.care-packages.index') }}">Kelola paket perawatan</a><h2 style="margin-top:24px">Modul selanjutnya</h2><ul class="featurelist"><li>Jenis hewan (M2) <span class="muted">— dalam pengembangan</span></li>
+<li>Kamar penitipan (M3) <span class="muted">— dalam pengembangan</span></li>
+<li>Konfirmasi pemesanan (T2) <span class="muted">— dalam pengembangan</span></li>
+<li>Verifikasi pembayaran (T5) <span class="muted">— dalam pengembangan</span></li>
+<li>Laporan transaksi <span class="muted">— dalam pengembangan</span></li>
+</ul></div>
 @endsection

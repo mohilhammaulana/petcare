@@ -2,7 +2,7 @@
 
 @section('title', 'Registrasi')
 
-@section('content')
+@section('authContent')
 
     <h2>Buat akun baru</h2>
 
@@ -49,7 +49,7 @@
                autocomplete="new-password"
                required>
 
-        <button type="submit">Daftar</button>
+        <button type="submit" class="btn">Daftar</button>
 
     </form>
 

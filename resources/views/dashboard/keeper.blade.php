@@ -1,30 +1,10 @@
-@extends('layouts.auth')
-
+@extends('layouts.packages')
 @section('title', 'Dashboard Keeper')
-
 @section('content')
-
-    <h2>Dashboard Keeper</h2>
-
-    <p>Selamat datang, {{ auth()->user()->name }}!</p>
-
-    <p>Role: {{ auth()->user()->role->name }}</p>
-
-    <hr>
-
-    <p>Fitur Keeper:</p>
-
-    <ul>
-        <li>Melihat pemesanan terkonfirmasi</li>
-        <li>Check-in hewan</li>
-        <li>Memantau kamar penitipan</li>
-        <li>Perawatan hewan</li>
-        <li>Check-out hewan</li>
-    </ul>
-
-    <form action="{{ route('logout') }}" method="POST">
-        @csrf
-        <button type="submit">Logout</button>
-    </form>
-
+    <div class="heading"><div><p class="eyebrow">Dashboard / Keeper</p><h1>Selamat datang, {{ auth()->user()->name }}</h1><p class="muted">Role: {{ auth()->user()->role->name }}</p></div></div>
+    <div class="panel"><h2>Fitur tersedia</h2><a class="btn" href="{{ route('packages.catalog') }}">Lihat katalog paket</a><h2 style="margin-top:24px">Modul selanjutnya</h2><ul class="featurelist"><li>Pemesanan terkonfirmasi <span class="muted">— dalam pengembangan</span></li>
+<li>Check-in (T3) <span class="muted">— dalam pengembangan</span></li>
+<li>Pantau kamar <span class="muted">— dalam pengembangan</span></li>
+<li>Check-out (T4) <span class="muted">— dalam pengembangan</span></li>
+</ul></div>
 @endsection
