@@ -1,0 +1,8 @@
+@extends('layouts.app')
+@section('title', 'Kelola pemesanan')
+@section('content')
+<div class="page-heading"><div><span class="eyebrow">TINJAUAN RESERVASI</span><h1>Kelola pemesanan</h1><p>Periksa jadwal pelanggan dan tentukan kamar yang tersedia.</p></div></div>
+<section class="panel table-panel"><div class="panel-heading"><div><h2>Semua permintaan <span class="heading-count">{{ $bookings->total() }}</span></h2><p>Pemesanan hanya dapat diproses satu kali.</p></div><form method="GET" action="{{ route('admin.bookings.index') }}" class="search-form"><label class="search-box">@include('partials.icon', ['name' => 'search'])<input type="search" name="q" value="{{ $search }}" placeholder="Cari nama atau hewan"><button type="submit">Cari</button></label></form></div>
+<div class="filter-tabs"><a class="{{ !$status ? 'active' : '' }}" href="{{ route('admin.bookings.index', request()->except('status', 'page')) }}">Semua</a><a class="{{ $status === 'pending' ? 'active' : '' }}" href="{{ route('admin.bookings.index', array_merge(request()->except('page'), ['status' => 'pending'])) }}">Menunggu</a><a class="{{ $status === 'confirmed' ? 'active' : '' }}" href="{{ route('admin.bookings.index', array_merge(request()->except('page'), ['status' => 'confirmed'])) }}">Dikonfirmasi</a><a class="{{ $status === 'rejected' ? 'active' : '' }}" href="{{ route('admin.bookings.index', array_merge(request()->except('page'), ['status' => 'rejected'])) }}">Ditolak</a></div>
+@include('partials.booking-table', ['bookings' => $bookings, 'admin' => true])<div class="pagination-wrap">{{ $bookings->links() }}</div></section>
+@endsection
