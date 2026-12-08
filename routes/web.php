@@ -5,6 +5,10 @@ use App\Http\Controllers\CarePackageController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\AnimalTypeController;
+use App\Http\Controllers\AdminBookingController;
+use App\Http\Controllers\KeeperCheckInController;
+use App\Http\Controllers\RoomController;
 
 // Halaman publik hanya baca.
 Route::get('/', fn () => view('welcome'))->name('home');
@@ -26,7 +30,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
         Route::resource('care-packages', CarePackageController::class)
             ->parameters(['care-packages' => 'carePackage']);
-        // Tambahkan route M2, M3, T2 dan laporan di sini saat integrasi.
+        Route::resource('animal-types', AnimalTypeController::class)->except('show')->parameters(['animal-types' => 'animalType']);
+        Route::resource('rooms', RoomController::class);
+        Route::prefix('bookings')->name('bookings.')->group(function () {
+            Route::get('/', [AdminBookingController::class, 'index'])->name('index');
+            Route::get('/{booking}', [AdminBookingController::class, 'show'])->whereNumber('booking')->name('show');
+            Route::post('/{booking}/confirm', [AdminBookingController::class, 'confirm'])->whereNumber('booking')->name('confirm');
+            Route::post('/{booking}/reject', [AdminBookingController::class, 'reject'])->whereNumber('booking')->name('reject');
+        });
     });
 
     Route::prefix('pengguna')
@@ -64,6 +75,8 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('keeper')->name('keeper.')->middleware('role:keeper')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'keeper'])->name('dashboard');
-        // T3 check-in dan T4 check-out ditambahkan saat modul tersedia.
+        Route::get('/check-ins', [KeeperCheckInController::class, 'index'])->name('check-ins.index');
+        Route::get('/check-ins/{booking}', [KeeperCheckInController::class, 'show'])->whereNumber('booking')->name('check-ins.show');
+        Route::post('/check-ins/{booking}', [KeeperCheckInController::class, 'store'])->whereNumber('booking')->name('check-ins.store');
     });
 });

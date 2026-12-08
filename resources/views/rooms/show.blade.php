@@ -1,0 +1,6 @@
+@extends('layouts.packages')
+@section('title', $room->name)
+@section('content')
+<div class="heading"><div><p class="eyebrow">Detail kamar M3</p><h1>{{ $room->name }}</h1><p class="muted">Kode {{ $room->code }}</p></div><a class="btn secondary" href="{{ route('admin.rooms.index') }}">Kembali ke kamar</a></div>
+<div class="panel detail-panel"><div class="form-grid"><div><h3>Jenis hewan</h3><p>{{ $room->animalType->name }}</p></div><div><h3>Kapasitas</h3><p>{{ $room->capacity }} hewan</p></div><div><h3>Status</h3><p><span class="tag status-{{ $room->status }}">{{ ['available' => 'Tersedia', 'occupied' => 'Terisi', 'maintenance' => 'Perawatan'][$room->status] ?? $room->status }}</span></p></div><div><h3>Terakhir diperbarui</h3><p>{{ $room->updated_at?->format('d/m/Y H:i') ?? '—' }}</p></div><div class="wide"><h3>Deskripsi</h3><p class="preserve">{{ $room->description ?: 'Belum ada deskripsi.' }}</p></div><div class="wide actions"><a class="btn" href="{{ route('admin.rooms.edit', $room) }}">Edit kamar</a></div></div></div>
+@endsection

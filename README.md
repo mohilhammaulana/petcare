@@ -1,10 +1,10 @@
 # PetCare — Penitipan dan Perawatan Hewan
 
-Project UAS PWBF. Laravel 12 dan PostgreSQL. Versi ini merupakan fondasi autentikasi/RBAC dan M1 anggota 1, bukan aplikasi kelompok yang telah selesai.
+Project UAS PWBF. Laravel 12 dan MySQL. Aplikasi ini mempertahankan autentikasi/RBAC, paket perawatan, dan transaksi pemesanan multi-hewan sambil melengkapi modul PetCare.
 
 ## Menjalankan project
 
-Syarat: PHP >= 8.2 sesuai composer.lock (aktifkan PDO PostgreSQL, mbstring, DOM/XML dan ekstensi Composer yang diperlukan), Composer, PostgreSQL, Git. Tampilan sementara memakai CSS lokal di `public/css/petcare.css`; tidak membutuhkan npm untuk halaman ini.
+Syarat: PHP >= 8.2 sesuai composer.lock (aktifkan PDO MySQL, mbstring, DOM/XML dan ekstensi Composer yang diperlukan), Composer, MySQL 8, Git. Tampilan memakai CSS lokal di `public/css/petcare.css`; tidak membutuhkan npm.
 
 Untuk laptop yang sudah memiliki project, **jangan ganti `.env`, jangan hapus `.git`, dan jangan jalankan `migrate:fresh`**. Salin file hasil perbaikan ke project lokal setelah membuat backup. Untuk instalasi baru:
 
@@ -14,20 +14,19 @@ Copy-Item .env.example .env
 php artisan key:generate
 ```
 
-Buat database `petcare_db` di PostgreSQL jika belum ada. Sesuaikan `DB_USERNAME` dan `DB_PASSWORD` pada `.env`, lalu jalankan:
+Untuk membuat database baru beserta tabel, view, function, stored procedure, trigger, dan master role/jenis hewan, impor `database/mysql_petcare.sql` melalui phpMyAdmin atau MySQL CLI. File ini tidak membuat akun demo, paket, kamar, atau transaksi. Sesuaikan `DB_USERNAME` dan `DB_PASSWORD` pada `.env`, lalu jalankan:
 
 ```powershell
 php artisan config:clear
 php artisan migrate:status
 php artisan migrate
-php artisan db:seed
 php artisan storage:link
 php artisan serve --host=127.0.0.1 --port=9000 --no-reload
 ```
 
 Jika storage link sudah ada, tidak perlu membuatnya ulang. Setelah memindahkan project dari folder lama, periksa apakah link masih mengarah ke folder yang benar. Gunakan port lain yang sebelumnya berfungsi jika 9000 tidak tersedia, dan sesuaikan APP_URL pada `.env`.
 
-Alamat: `http://127.0.0.1:9000/`, `/login`, `/register`, `/paket`, `/admin/care-packages`.
+Alamat: `http://127.0.0.1:9000/`, `/login`, `/register`, `/paket`, `/admin/care-packages`, `/admin/animal-types`, `/admin/rooms`, `/admin/bookings`, `/keeper/check-ins`.
 
 ## Akun seeder lokal/demo
 
@@ -44,11 +43,11 @@ Alamat: `http://127.0.0.1:9000/`, `/login`, `/register`, `/paket`, `/admin/care-
 | Anggota | Tanggung jawab |
 |---|---|
 | 1 / Ketua | GitHub, autentikasi, RBAC, seeder akun, M1 paket perawatan, T1 pemesanan |
-| 2 | Layout/Guest/dashboard, M2 jenis hewan, T2 konfirmasi |
-| 3 | Pengujian otomatis, README/ERD, M3 kamar, T3 check-in, Docker opsional |
+| 2 | Layout/Guest/dashboard, M2 jenis hewan, T2 konfirmasi; integrasi M3 kamar dan T3 check-in |
+| 3 | Pengujian otomatis, README/ERD, Docker opsional |
 | 4 | Query Builder laporan, review PR, T4 check-out, T5 pembayaran |
 
-**Catatan integrasi:** migration, model, dan seeder `animal_types` dasar ditambahkan di versi ini sebagai dependensi M1. CRUD M2 tetap dikerjakan anggota 2. Sepakati kontribusi ini sebelum merge, dan jangan buat migration/model/seeder kedua untuk tabel yang sama. Layout publik/dashboard saat ini sementara, anggota 2 dapat melanjutkan dari layout `layouts/packages.blade.php` dan stylesheet bersama.
+**Catatan integrasi:** CRUD jenis hewan memakai tabel `animal_types` yang sudah tersedia sebagai dependensi paket perawatan. Kamar mempertahankan `rooms` yang sudah ada, dengan tipe hewan, kapasitas, dan status. T2 menyimpan admin/waktu tinjauan; T3 menyimpan keeper/waktu check-in serta kondisi awal tiap hewan di `booking_details`.
 
 ## Matriks akses rancangan
 
@@ -64,7 +63,7 @@ Alamat: `http://127.0.0.1:9000/`, `/login`, `/register`, `/paket`, `/admin/care-
 | T5 pembayaran | - | RU | CR miliknya | - |
 | Laporan | - | R | - | - |
 
-Hanya autentikasi, dashboard sementara, katalog dan CRUD M1 yang tersedia dalam versi ini. Baris M2–T5 adalah rancangan, bukan fitur yang sudah selesai. Role Keeper tambahan serta T2 konfirmasi perlu konfirmasi dosen apabila belum disepakati.
+T1 tetap memakai header `bookings` dan detail per hewan di `booking_details`. Reservasi berstatus pending ikut memesan kapasitas; penolakan melepaskan kapasitas kamar. Status ruang occupied berubah otomatis saat check-in.
 
 ## ERD ringkas / rencana
 
@@ -74,16 +73,14 @@ erDiagram
     ANIMAL_TYPES ||--o{ CARE_PACKAGES : animal_type_id
     ANIMAL_TYPES ||--o{ ROOMS : animal_type_id
     USERS ||--o{ BOOKINGS : user_id
+    USERS ||--o{ BOOKINGS : reviewed_by
+    USERS ||--o{ BOOKINGS : checked_in_by
     ROOMS ||--o{ BOOKINGS : room_id
     BOOKINGS ||--o{ BOOKING_DETAILS : booking_id
     CARE_PACKAGES ||--o{ BOOKING_DETAILS : care_package_id
-    BOOKINGS ||--o| BOOKING_CONFIRMATIONS : booking_id
-    BOOKINGS ||--o| CHECK_INS : booking_id
-    BOOKINGS ||--o| CHECK_OUTS : booking_id
-    BOOKINGS ||--o| PAYMENTS : booking_id
 ```
 
-Tabel `rooms`, `bookings`, `booking_details`, `booking_confirmations`, `check_ins`, `check_outs`, `payments` belum dibuat di versi ini. ERD di atas adalah rancangan ringkas; anggota 3 perlu menambahkan FK langsung ke kamar dan pelaku pada transaksi saat finalisasi.
+Skema telah dibuat melalui migration dan skrip MySQL. Informasi admin/waktu konfirmasi disimpan di `bookings`; keeper/waktu check-in di `bookings`; kondisi awal disimpan per hewan di `booking_details`.
 
 ## Pengujian
 
@@ -93,7 +90,7 @@ php artisan route:list
 php artisan test
 ```
 
-`phpunit.xml` menggunakan SQLite `:memory:` secara eksplisit untuk pengujian lokal terisolasi, bukan database PostgreSQL project. Aktifkan `pdo_sqlite`, `mbstring`, `dom`, `xmlwriter` dan ekstensi PHPUnit lain. Pengujian SQLite tidak menggantikan pengujian PostgreSQL manual. Jangan arahkan RefreshDatabase ke database kerja. Pengujian proteksi penghapusan paket harus ditambahkan ketika FK `booking_details.care_package_id` (restrictOnDelete) sudah tersedia.
+`phpunit.xml` menggunakan SQLite `:memory:` secara eksplisit untuk pengujian lokal terisolasi, bukan database MySQL project. Aktifkan `pdo_sqlite`, `mbstring`, `dom`, `xmlwriter` dan ekstensi PHPUnit lain. Pengujian SQLite tidak menggantikan pengujian skrip pada server MySQL. Jangan arahkan RefreshDatabase ke database kerja.
 
 ## Git workflow
 

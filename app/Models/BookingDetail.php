@@ -16,6 +16,7 @@ class BookingDetail extends Model
         'duration',
         'subtotal',
         'special_notes',
+        'initial_condition',
     ];
 
     protected function casts(): array

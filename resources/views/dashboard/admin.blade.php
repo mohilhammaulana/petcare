@@ -1,11 +1,8 @@
 @extends('layouts.packages')
 @section('title', 'Dashboard Admin')
 @section('content')
-    <div class="heading"><div><p class="eyebrow">Dashboard / Admin</p><h1>Selamat datang, {{ auth()->user()->name }}</h1><p class="muted">Role: {{ auth()->user()->role->name }}</p></div></div>
-    <div class="panel"><h2>Fitur tersedia</h2><a class="btn" href="{{ route('admin.care-packages.index') }}">Kelola paket perawatan</a><h2 style="margin-top:24px">Modul selanjutnya</h2><ul class="featurelist"><li>Jenis hewan (M2) <span class="muted">— dalam pengembangan</span></li>
-<li>Kamar penitipan (M3) <span class="muted">— dalam pengembangan</span></li>
-<li>Konfirmasi pemesanan (T2) <span class="muted">— dalam pengembangan</span></li>
-<li>Verifikasi pembayaran (T5) <span class="muted">— dalam pengembangan</span></li>
-<li>Laporan transaksi <span class="muted">— dalam pengembangan</span></li>
-</ul></div>
+<div class="heading"><div><p class="eyebrow">Dashboard / Admin</p><h1>Selamat datang, {{ auth()->user()->name }}</h1><p class="muted">Pantau aktivitas penitipan PetCare.</p></div><a class="btn" href="{{ route('admin.bookings.index', ['status' => 'pending']) }}">Tinjau pemesanan</a></div>
+<div class="stats-grid"><article class="stat-card"><span>Menunggu</span><strong>{{ $pendingCount }}</strong><small>Perlu diperiksa</small></article><article class="stat-card"><span>Terkonfirmasi</span><strong>{{ $confirmedCount }}</strong><small>Siap untuk kedatangan</small></article><article class="stat-card"><span>Kamar aktif</span><strong>{{ $roomCount }}</strong><small>Tidak dalam perawatan</small></article><article class="stat-card"><span>Jenis hewan</span><strong>{{ $animalTypeCount }}</strong><small>Data master</small></article></div>
+<div class="grid admin-shortcuts"><a class="panel shortcut-card" href="{{ route('admin.animal-types.index') }}"><span class="eyebrow">M2</span><h2>Jenis hewan</h2><p class="muted">Kelola data jenis hewan.</p></a><a class="panel shortcut-card" href="{{ route('admin.rooms.index') }}"><span class="eyebrow">M3</span><h2>Kamar penitipan</h2><p class="muted">Kelola kapasitas dan status kamar.</p></a><a class="panel shortcut-card" href="{{ route('admin.care-packages.index') }}"><span class="eyebrow">DATA MASTER</span><h2>Paket perawatan</h2><p class="muted">Fitur lama tetap tersedia.</p></a></div>
+<section class="panel"><div class="heading"><h2>Pemesanan terbaru</h2><a href="{{ route('admin.bookings.index') }}">Lihat semua →</a></div><div class="table-wrap"><table><thead><tr><th>Kode</th><th>Pelanggan</th><th>Kamar</th><th>Status</th><th></th></tr></thead><tbody>@forelse($recentBookings as $booking)<tr><td>{{ $booking->booking_code }}</td><td>{{ $booking->user->name }}</td><td>{{ $booking->room->name }}</td><td>{{ $booking->status }}</td><td><a href="{{ route('admin.bookings.show', $booking) }}">Detail</a></td></tr>@empty<tr><td colspan="5" class="empty-cell">Belum ada pemesanan.</td></tr>@endforelse</tbody></table></div></section>
 @endsection
