@@ -5,6 +5,7 @@ use App\Http\Controllers\CarePackageController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\RoomController;
 
 // Halaman publik hanya baca.
 Route::get('/', fn () => view('welcome'))->name('home');
@@ -24,6 +25,8 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
+        // M3 - Master kamar penitipan
+        Route::resource('rooms', RoomController::class);
         Route::resource('care-packages', CarePackageController::class)
             ->parameters(['care-packages' => 'carePackage']);
         // Tambahkan route M2, M3, T2 dan laporan di sini saat integrasi.
@@ -60,7 +63,6 @@ Route::middleware('auth')->group(function () {
 
         // T5 pembayaran ditambahkan oleh anggota 4.
     });
-
 
     Route::prefix('keeper')->name('keeper.')->middleware('role:keeper')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'keeper'])->name('dashboard');
