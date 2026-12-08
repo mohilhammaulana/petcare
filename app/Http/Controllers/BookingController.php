@@ -148,7 +148,23 @@ class BookingController extends Controller
                 ]);
             }
 
-            // 5. Memeriksa jadwal kamar
+            // 5. Memeriksa hewan yang belum diambil
+            $hasOverduePet = Booking::where('room_id', $room->id)
+                ->where('status', 'checked_in')
+                ->whereDate(
+                    'end_date',
+                    '<=',
+                    now('Asia/Jakarta')->toDateString()
+                )
+                ->exists();
+
+            if ($hasOverduePet) {
+                throw ValidationException::withMessages([
+                    'room_id' => 'Kamar masih ditempati hewan yang belum diambil. Silakan pilih kamar lain.',
+                ]);
+            }
+
+            // 6. Memeriksa jadwal kamar
             $isBooked = Booking::where('room_id', $room->id)
                 ->whereIn('status', [
                     'pending',
@@ -165,7 +181,7 @@ class BookingController extends Controller
                 ]);
             }
 
-            // Mengambil paket dari database
+            // 7. Mengambil paket dari database
             $packageIds = collect($data['pets'])
                 ->pluck('care_package_id')
                 ->unique()
@@ -180,13 +196,14 @@ class BookingController extends Controller
             $details = [];
             $totalCents = 0;
 
-            // 6. Memeriksa paket dan menghitung harga
+            // 8. Memeriksa paket dan menghitung harga
             foreach ($data['pets'] as $index => $pet) {
 
                 $package = $packages->get(
                     $pet['care_package_id']
                 );
 
+                // Memeriksa ketersediaan paket
                 if (!$package || !$package->is_active) {
                     throw ValidationException::withMessages([
                         "pets.$index.care_package_id" =>
@@ -236,7 +253,7 @@ class BookingController extends Controller
                 ]);
             }
 
-            // 7. Menyimpan header pemesanan
+            // 9. Menyimpan header pemesanan
             $booking = Booking::create([
                 'booking_code' => 'BOOK-' . Str::uuid(),
                 'user_id' => $request->user()->id,
@@ -249,14 +266,14 @@ class BookingController extends Controller
                 'status' => 'pending',
             ]);
 
-            // 8. Menyimpan seluruh detail hewan
+            // 10. Menyimpan seluruh detail hewan
             $booking->details()->createMany($details);
 
             return $booking;
 
         }, 3);
 
-        // 9. Mengarahkan pengguna ke detail pemesanan
+        // 11. Mengarahkan pengguna ke detail pemesanan
         return redirect()
             ->route('pengguna.bookings.show', $booking)
             ->with(
