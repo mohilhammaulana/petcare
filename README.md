@@ -1,66 +1,100 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PetCare — Penitipan dan Perawatan Hewan
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Project UAS PWBF. Laravel 12 dan PostgreSQL. Versi ini merupakan fondasi autentikasi/RBAC dan M1 anggota 1, bukan aplikasi kelompok yang telah selesai.
 
-## About Laravel
+## Menjalankan project
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Syarat: PHP >= 8.2 sesuai composer.lock (aktifkan PDO PostgreSQL, mbstring, DOM/XML dan ekstensi Composer yang diperlukan), Composer, PostgreSQL, Git. Tampilan sementara memakai CSS lokal di `public/css/petcare.css`; tidak membutuhkan npm untuk halaman ini.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Untuk laptop yang sudah memiliki project, **jangan ganti `.env`, jangan hapus `.git`, dan jangan jalankan `migrate:fresh`**. Salin file hasil perbaikan ke project lokal setelah membuat backup. Untuk instalasi baru:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+```
 
-## Learning Laravel
+Buat database `petcare_db` di PostgreSQL jika belum ada. Sesuaikan `DB_USERNAME` dan `DB_PASSWORD` pada `.env`, lalu jalankan:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+```powershell
+php artisan config:clear
+php artisan migrate:status
+php artisan migrate
+php artisan db:seed
+php artisan storage:link
+php artisan serve --host=127.0.0.1 --port=9000 --no-reload
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Jika storage link sudah ada, tidak perlu membuatnya ulang. Setelah memindahkan project dari folder lama, periksa apakah link masih mengarah ke folder yang benar. Gunakan port lain yang sebelumnya berfungsi jika 9000 tidak tersedia, dan sesuaikan APP_URL pada `.env`.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Alamat: `http://127.0.0.1:9000/`, `/login`, `/register`, `/paket`, `/admin/care-packages`.
 
-## Laravel Sponsors
+## Akun seeder lokal/demo
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+| Role | Email | Password demo |
+|---|---|---|
+| Admin | admin@petcare.test | Admin123! |
+| Pengguna | pengguna@petcare.test | Pengguna123! |
+| Keeper | keeper@petcare.test | Keeper123! |
 
-### Premium Partners
+`UserSeeder` hanya membuat akun tetap ini pada environment local/testing. Akun yang sudah ada tidak direset otomatis; gunakan password lokal yang sudah ditetapkan. Registrasi publik selalu memberi role `pengguna`.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Pembagian tugas (nama/NIM dilengkapi kelompok)
 
-## Contributing
+| Anggota | Tanggung jawab |
+|---|---|
+| 1 / Ketua | GitHub, autentikasi, RBAC, seeder akun, M1 paket perawatan, T1 pemesanan |
+| 2 | Layout/Guest/dashboard, M2 jenis hewan, T2 konfirmasi |
+| 3 | Pengujian otomatis, README/ERD, M3 kamar, T3 check-in, Docker opsional |
+| 4 | Query Builder laporan, review PR, T4 check-out, T5 pembayaran |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Catatan integrasi:** migration, model, dan seeder `animal_types` dasar ditambahkan di versi ini sebagai dependensi M1. CRUD M2 tetap dikerjakan anggota 2. Sepakati kontribusi ini sebelum merge, dan jangan buat migration/model/seeder kedua untuk tabel yang sama. Layout publik/dashboard saat ini sementara, anggota 2 dapat melanjutkan dari layout `layouts/packages.blade.php` dan stylesheet bersama.
 
-## Code of Conduct
+## Matriks akses rancangan
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Fitur | Guest | Admin | Pengguna | Keeper |
+|---|---|---|---|---|
+| M1 paket | R (aktif) | CRUD | R (aktif) | R (aktif) |
+| M2 jenis hewan | - | CRUD | R | R |
+| M3 kamar | - | CRUD | - | R |
+| T1 pemesanan | - | R | CR miliknya | R |
+| T2 konfirmasi | - | CR | R miliknya | R |
+| T3 check-in | - | R | R miliknya | CR |
+| T4 pengambilan | - | R | R miliknya | CR |
+| T5 pembayaran | - | RU | CR miliknya | - |
+| Laporan | - | R | - | - |
 
-## Security Vulnerabilities
+Hanya autentikasi, dashboard sementara, katalog dan CRUD M1 yang tersedia dalam versi ini. Baris M2–T5 adalah rancangan, bukan fitur yang sudah selesai. Role Keeper tambahan serta T2 konfirmasi perlu konfirmasi dosen apabila belum disepakati.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## ERD ringkas / rencana
 
-## License
+```mermaid
+erDiagram
+    ROLES ||--o{ USERS : role_id
+    ANIMAL_TYPES ||--o{ CARE_PACKAGES : animal_type_id
+    ANIMAL_TYPES ||--o{ ROOMS : animal_type_id
+    USERS ||--o{ BOOKINGS : user_id
+    ROOMS ||--o{ BOOKINGS : room_id
+    BOOKINGS ||--o{ BOOKING_DETAILS : booking_id
+    CARE_PACKAGES ||--o{ BOOKING_DETAILS : care_package_id
+    BOOKINGS ||--o| BOOKING_CONFIRMATIONS : booking_id
+    BOOKINGS ||--o| CHECK_INS : booking_id
+    BOOKINGS ||--o| CHECK_OUTS : booking_id
+    BOOKINGS ||--o| PAYMENTS : booking_id
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Tabel `rooms`, `bookings`, `booking_details`, `booking_confirmations`, `check_ins`, `check_outs`, `payments` belum dibuat di versi ini. ERD di atas adalah rancangan ringkas; anggota 3 perlu menambahkan FK langsung ke kamar dan pelaku pada transaksi saat finalisasi.
+
+## Pengujian
+
+```powershell
+php artisan optimize:clear
+php artisan route:list
+php artisan test
+```
+
+`phpunit.xml` menggunakan SQLite `:memory:` secara eksplisit untuk pengujian lokal terisolasi, bukan database PostgreSQL project. Aktifkan `pdo_sqlite`, `mbstring`, `dom`, `xmlwriter` dan ekstensi PHPUnit lain. Pengujian SQLite tidak menggantikan pengujian PostgreSQL manual. Jangan arahkan RefreshDatabase ke database kerja. Pengujian proteksi penghapusan paket harus ditambahkan ketika FK `booking_details.care_package_id` (restrictOnDelete) sudah tersedia.
+
+## Git workflow
+
+`main` untuk versi final, `develop` untuk integrasi, `feature/anggota1` sampai `feature/anggota4` untuk masing-masing anggota. Cek `git status`, commit, push, dan ajukan PR ke `develop`. Jangan push `.env`, `vendor`, database lokal, atau log. README final dan nama anggota masih menjadi tanggung jawab anggota 3.
