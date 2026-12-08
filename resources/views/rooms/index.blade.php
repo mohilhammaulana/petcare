@@ -1,0 +1,10 @@
+@extends('layouts.packages')
+@section('title', 'Kamar penitipan')
+@section('content')
+<div class="heading"><div><p class="eyebrow">Data master M3</p><h1>Kamar penitipan</h1><p class="muted">Kelola jenis hewan, kapasitas, status, dan deskripsi kamar.</p></div><a class="btn" href="{{ route('admin.rooms.create') }}">+ Tambah kamar</a></div>
+<div class="panel"><form class="searchbar" action="{{ route('admin.rooms.index') }}" method="GET"><label class="sr-only" for="search-room">Cari kamar</label><input id="search-room" name="search" type="search" maxlength="100" value="{{ $search }}" placeholder="Cari kode, nama, atau jenis hewan"><button class="btn" type="submit">Cari</button>@if($search)<a class="btn secondary" href="{{ route('admin.rooms.index') }}">Reset</a>@endif</form>
+<div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nama kamar</th><th>Jenis hewan</th><th>Kapasitas</th><th>Status</th><th>Deskripsi</th><th>Aksi</th></tr></thead><tbody>
+@forelse($rooms as $room)<tr><td><span class="code-chip">{{ $room->code }}</span></td><td><strong>{{ $room->name }}</strong></td><td>{{ $room->animalType->name }}</td><td>{{ $room->capacity }} hewan</td><td><span class="tag status-{{ $room->status }}">{{ ['available' => 'Tersedia', 'occupied' => 'Terisi', 'maintenance' => 'Perawatan'][$room->status] ?? $room->status }}</span></td><td class="preserve">{{ $room->description ?: '—' }}</td><td><div class="actions"><a class="btn secondary" href="{{ route('admin.rooms.show', $room) }}">Detail</a><a class="btn secondary" href="{{ route('admin.rooms.edit', $room) }}">Edit</a>@if($room->bookings_count === 0 && $room->status !== 'occupied')<form method="POST" action="{{ route('admin.rooms.destroy', $room) }}" onsubmit="return confirm('Hapus kamar {{ $room->name }}?')">@csrf @method('DELETE')<button class="btn danger" type="submit">Hapus</button></form>@endif</div></td></tr>
+@empty<tr><td colspan="7" class="empty-cell">Belum ada kamar yang sesuai.</td></tr>@endforelse
+</tbody></table></div><div class="pagination">{{ $rooms->links() }}</div><p class="muted">{{ $rooms->total() }} kamar ditemukan.</p></div>
+@endsection

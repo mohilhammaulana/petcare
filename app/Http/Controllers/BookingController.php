@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\BookingDetail;
 use App\Models\CarePackage;
 use App\Models\Room;
 use Carbon\CarbonImmutable;
@@ -34,7 +35,7 @@ class BookingController extends Controller
             ->orderBy('name')
             ->get();
 
-        $rooms = Room::with('animalType')
+        $rooms = Room::with('animalType')->whereIn('status', ['available', 'occupied'])
             ->orderBy('name')
             ->get();
 
@@ -141,6 +142,12 @@ class BookingController extends Controller
                 ]);
             }
 
+            if (! in_array($room->status, ['available', 'occupied'], true)) {
+                throw ValidationException::withMessages([
+                    'room_id' => 'Kamar sedang tidak menerima pemesanan.',
+                ]);
+            }
+
             // 4. Memeriksa kapasitas kamar
             if (count($data['pets']) > $room->capacity) {
                 throw ValidationException::withMessages([
@@ -164,20 +171,17 @@ class BookingController extends Controller
                 ]);
             }
 
-            // 6. Memeriksa jadwal kamar
-            $isBooked = Booking::where('room_id', $room->id)
-                ->whereIn('status', [
-                    'pending',
-                    'confirmed',
-                    'checked_in',
-                ])
-                ->where('start_date', '<', $data['end_date'])
-                ->where('end_date', '>', $data['start_date'])
-                ->exists();
+            // 6. Memeriksa total hewan pada jadwal yang bertumpang tindih.
+            $reservedAnimals = BookingDetail::whereHas('booking', function ($query) use ($room, $data) {
+                $query->where('room_id', $room->id)
+                    ->whereIn('status', ['pending', 'confirmed', 'checked_in'])
+                    ->where('start_date', '<', $data['end_date'])
+                    ->where('end_date', '>', $data['start_date']);
+            })->count();
 
-            if ($isBooked) {
+            if ($reservedAnimals + count($data['pets']) > $room->capacity) {
                 throw ValidationException::withMessages([
-                    'room_id' => 'Kamar sudah dipesan pada tanggal tersebut.',
+                    'room_id' => 'Kapasitas kamar tidak cukup pada tanggal tersebut. Pilih kamar atau tanggal lain.',
                 ]);
             }
 
@@ -295,6 +299,8 @@ class BookingController extends Controller
         $booking->load([
             'room.animalType',
             'details.carePackage.animalType',
+            'reviewer',
+            'keeper',
         ]);
 
         return view('bookings.show', compact('booking'));

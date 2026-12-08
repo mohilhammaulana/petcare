@@ -1,15 +1,10 @@
 @extends('layouts.packages')
-@section('title', 'Beranda')
+@section('title', 'Penitipan hewan penuh perhatian')
 @section('content')
-    <section class="hero">
-        <p class="eyebrow">Tempat nyaman untuk hewan kesayangan</p>
-        <h1>Titipkan hewanmu dengan tenang.</h1>
-        <p class="muted">PetCare membantu pemilik hewan memilih paket penitipan dan perawatan yang sesuai kebutuhan.</p>
-        <div class="actions"><a class="btn" href="{{ route('packages.catalog') }}">Lihat paket perawatan</a>@guest<a class="btn secondary" href="{{ route('register') }}">Buat akun</a>@endguest</div>
-    </section>
-    <div class="grid">
-        <div class="panel"><p class="eyebrow">01 / Pilih</p><h2>Paket sesuai kebutuhan</h2><p class="muted">Lihat fasilitas dan harga paket aktif.</p></div>
-        <div class="panel"><p class="eyebrow">02 / Titip</p><h2>Penitipan teratur</h2><p class="muted">Check-in dan pengambilan hewan akan ditangani Keeper.</p></div>
-        <div class="panel"><p class="eyebrow">03 / Selesai</p><h2>Transaksi tercatat</h2><p class="muted">Pemesanan dan pembayaran sedang dikembangkan sebagai modul transaksi.</p></div>
-    </div>
+<section class="petcare-hero">
+    <div class="petcare-hero-copy"><span class="eyebrow">PENITIPAN HEWAN, DENGAN HATI</span><h1>Liburan tenang.<br><span>Sahabat tetap bahagia.</span></h1><p>Tempat yang terasa seperti rumah kedua. Pilih perawatan yang sesuai dan titipkan hewan kesayangan dengan lebih tenang.</p><div class="actions"><a class="btn" href="{{ route('packages.catalog') }}">Lihat paket perawatan <span>↗</span></a>@guest<a class="btn secondary" href="{{ route('register') }}">Buat akun</a>@endguest</div><div class="hero-trust"><span>🐶</span><span>🐱</span><span>🐾</span><div><strong>Perhatian untuk setiap sahabat</strong><small>Ruang nyaman, aman, dan teratur</small></div></div></div>
+    <div class="petcare-hero-image"><img src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1200&q=88" alt="Anjing golden retriever beristirahat di luar ruangan"><div class="photo-note"><strong>Dirawat sepenuh hati</strong><small>Rutinitas mereka tetap terjaga</small></div></div>
+</section>
+<section class="landing-services"><div class="section-heading"><span class="eyebrow">HARI YANG LEBIH BAIK UNTUK MEREKA</span><h2>Lebih dari sekadar tempat singgah.</h2><p>Perawatan yang disesuaikan dengan kebiasaan dan kebutuhan setiap hewan.</p></div><div class="grid"><article class="panel service-card"><span class="service-index">01 / NYAMAN</span><div class="service-icon">♡</div><h2>Ruang pribadi</h2><p class="muted">Kamar dengan kapasitas dan jenis hewan yang tercatat jelas.</p></article><article class="panel service-card"><span class="service-index">02 / PERHATIAN</span><div class="service-icon amber">✦</div><h2>Rutinitas terjaga</h2><p class="muted">Catatan perawatan dan kondisi awal membantu keeper menjaga setiap sahabat.</p></article><article class="panel service-card"><span class="service-index">03 / TERPERCAYA</span><div class="service-icon sage">✓</div><h2>Proses transparan</h2><p class="muted">Status pemesanan, konfirmasi, dan check-in dicatat dengan jelas.</p></article></div></section>
+<section class="landing-cta"><span class="eyebrow">MEREKA LAYAK MENDAPAT YANG TERBAIK</span><h2>Rencanakan perjalanan Anda.<br>Biarkan kami menjaga sisanya.</h2><a class="btn secondary" href="{{ route('packages.catalog') }}">Jelajahi PetCare <span>↗</span></a></section>
 @endsection
