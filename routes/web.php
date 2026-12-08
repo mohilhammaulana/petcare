@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CarePackageController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BookingController;
 
 // Halaman publik hanya baca.
 Route::get('/', fn () => view('welcome'))->name('home');
@@ -28,10 +29,38 @@ Route::middleware('auth')->group(function () {
         // Tambahkan route M2, M3, T2 dan laporan di sini saat integrasi.
     });
 
-    Route::prefix('pengguna')->name('pengguna.')->middleware('role:pengguna')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'pengguna'])->name('dashboard');
-        // T1 pemesanan dan T5 pembayaran ditambahkan saat modul tersedia.
+    Route::prefix('pengguna')
+            ->name('pengguna.')
+        ->middleware('role:pengguna')
+        ->group(function () {
+
+            Route::get('/dashboard',
+                [DashboardController::class, 'pengguna']
+            )->name('dashboard');
+
+        // T1 - Riwayat pemesanan
+            Route::get('/bookings',
+                [BookingController::class, 'index']
+            )->name('bookings.index');
+
+        // T1 - Form pemesanan
+            Route::get('/bookings/create',
+                [BookingController::class, 'create']
+            )->name('bookings.create');
+
+        // T1 - Simpan pemesanan
+            Route::post('/bookings',
+                [BookingController::class, 'store']
+            )->name('bookings.store');
+
+        // T1 - Detail pemesanan
+            Route::get('/bookings/{booking}',
+                [BookingController::class, 'show']
+            )->name('bookings.show');
+
+        // T5 pembayaran ditambahkan oleh anggota 4.
     });
+
 
     Route::prefix('keeper')->name('keeper.')->middleware('role:keeper')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'keeper'])->name('dashboard');

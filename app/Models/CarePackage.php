@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CarePackage extends Model
 {
@@ -29,5 +30,10 @@ class CarePackage extends Model
     public function animalType(): BelongsTo
     {
         return $this->belongsTo(AnimalType::class);
+    }
+
+    public function bookingDetails(): HasMany
+    {
+        return $this->hasMany(BookingDetail::class);
     }
 }

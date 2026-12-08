@@ -13,7 +13,7 @@
             @if($adminView)
                 <a class="btn" href="{{ route('admin.care-packages.edit', $package) }}">Edit paket</a>
             @elseif(Route::has('pengguna.bookings.create') && auth()->user()?->hasRole('pengguna'))
-                <a class="btn" href="{{ route('pengguna.bookings.create', ['package' => $package->id]) }}">Pesan paket</a>
+                <a class="btn" href="{{ route('pengguna.bookings.create', ['care_package_id' => $package->id]) }}">Pesan paket</a>
             @elseif(auth()->guest())
                 <a class="btn" href="{{ route('login') }}">Masuk ke akun</a>
             @else

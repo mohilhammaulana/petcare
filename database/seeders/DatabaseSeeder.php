@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             AnimalTypeSeeder::class,
             CarePackageSeeder::class,
+            RoomSeeder::class,
         ]);
     }
 }
