@@ -93,4 +93,19 @@ class CheckoutTest extends TestCase
         $this->get(route('keeper.checkouts.index'))
             ->assertRedirect(route('login'));
     }
+
+    public function test_room_stays_occupied_while_another_booking_is_checked_in(): void
+    {
+        $room = $this->makeRoom('occupied');
+        $first = $this->makeBooking('checked_in', null, $room);
+        $this->makeBooking('checked_in', null, $room);
+
+        $this->actingAs($this->keeper)
+            ->post(route('keeper.checkouts.store', $first), [
+                'final_condition' => 'Sehat',
+            ]);
+
+        $this->assertSame('checked_out', $first->fresh()->status);
+        $this->assertSame('occupied', $room->fresh()->status);
+    }
 }

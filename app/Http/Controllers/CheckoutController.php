@@ -54,6 +54,14 @@ class CheckoutController extends Controller
         // 2. Satu transaksi database: semua berhasil atau semua dibatalkan
         DB::transaction(function () use ($data, $request, $booking) {
 
+            // Urutan penguncian sama dengan T3: kamar -> pemesanan.
+            // Urutan yang seragam mencegah dua proses saling menunggu (deadlock).
+            // room_id pada pemesanan tidak pernah berubah, jadi aman dibaca
+            // sebelum pemesanannya sendiri dikunci.
+            $room = Room::whereKey($booking->room_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
             // Mengunci pemesanan lalu memeriksa ulang statusnya,
             // supaya klik ganda tidak membuat dua check-out
             $locked = Booking::whereKey($booking->id)
@@ -63,6 +71,13 @@ class CheckoutController extends Controller
             if ($locked->status !== 'checked_in') {
                 throw ValidationException::withMessages([
                     'booking' => 'Pemesanan ini sudah di-check-out atau belum di-check-in.',
+                ]);
+            }
+
+            // Kamar yang terkunci harus kamar milik pemesanan ini
+            if ((int) $locked->room_id !== (int) $room->id) {
+                throw ValidationException::withMessages([
+                    'booking' => 'Data kamar pemesanan tidak konsisten.',
                 ]);
             }
 
@@ -80,10 +95,6 @@ class CheckoutController extends Controller
 
             // 5. Mengubah status kamar menjadi available,
             // kecuali masih ada hewan lain di kamar yang sama
-            $room = Room::whereKey($locked->room_id)
-                ->lockForUpdate()
-                ->first();
-
             $stillOccupied = Booking::where('room_id', $room->id)
                 ->where('status', 'checked_in')
                 ->exists();
