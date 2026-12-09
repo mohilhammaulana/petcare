@@ -16,7 +16,7 @@ class AdminBookingController extends Controller
     public function index(Request $request): View
     {
         $request->validate([
-            'status' => ['nullable', 'in:pending,confirmed,rejected,checked_in'],
+            'status' => ['nullable', 'in:pending,confirmed,rejected,checked_in,checked_out,awaiting_verification,completed'],
             'search' => ['nullable', 'string', 'max:100'],
         ]);
         $search = trim((string) $request->query('search'));

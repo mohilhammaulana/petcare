@@ -46,25 +46,28 @@
     @auth
         @php
             $role = auth()->user()->role?->name;
-            $menu = match ($role) {
+                        $menu = match ($role) {
                 'admin' => [
                     ['route' => 'admin.dashboard', 'label' => 'Ringkasan', 'icon' => 'grid'],
                     ['route' => 'admin.care-packages.index', 'label' => 'Paket perawatan', 'icon' => 'paw'],
                     ['route' => 'admin.animal-types.index', 'label' => 'Jenis hewan', 'icon' => 'paw'],
                     ['route' => 'admin.rooms.index', 'label' => 'Kamar', 'icon' => 'room'],
                     ['route' => 'admin.bookings.index', 'label' => 'Konfirmasi pemesanan', 'icon' => 'calendar'],
+                    ['route' => 'admin.payments.index', 'label' => 'Verifikasi pembayaran', 'icon' => 'clock'], // baru
+                    ['route' => 'admin.reports.index', 'label' => 'Laporan', 'icon' => 'grid'], // baru
                 ],
                 'keeper' => [
                     ['route' => 'keeper.dashboard', 'label' => 'Ringkasan', 'icon' => 'grid'],
                     ['route' => 'keeper.bookings.index', 'label' => 'Jadwal penitipan', 'icon' => 'calendar'],
                     ['route' => 'keeper.check-ins.index', 'label' => 'Check-in', 'icon' => 'calendar'],
-                    ['route' => 'keeper.check-outs.index', 'label' => 'Check-out', 'icon' => 'clock'],
+                    ['route' => 'keeper.checkouts.index', 'label' => 'Check-out', 'icon' => 'clock'], // nama route diperbaiki
                 ],
                 'pengguna' => [
                     ['route' => 'pengguna.dashboard', 'label' => 'Ringkasan', 'icon' => 'grid'],
                     ['route' => 'packages.catalog', 'label' => 'Katalog paket', 'icon' => 'paw'],
                     ['route' => 'pengguna.bookings.create', 'label' => 'Buat pemesanan', 'icon' => 'plus'],
                     ['route' => 'pengguna.bookings.index', 'label' => 'Pemesanan saya', 'icon' => 'calendar'],
+                    ['route' => 'pengguna.payments.index', 'label' => 'Pembayaran', 'icon' => 'clock'], // baru
                 ],
                 default => [],
             };
