@@ -6,6 +6,8 @@ use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\AdminPaymentController;
 
 // Halaman publik hanya baca.
 Route::get('/', fn () => view('welcome'))->name('home');
@@ -27,6 +29,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
         Route::resource('care-packages', CarePackageController::class)
             ->parameters(['care-packages' => 'carePackage']);
+
+            // T5 - Verifikasi pembayaran
+            Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
+            Route::post('/payments/{payment}/confirm', [AdminPaymentController::class, 'confirm'])->name('payments.confirm');
+            Route::post('/payments/{payment}/reject', [AdminPaymentController::class, 'reject'])->name('payments.reject');
         // Tambahkan route M2, M3, T2 dan laporan di sini saat integrasi.
     });
 
@@ -59,13 +66,19 @@ Route::middleware('auth')->group(function () {
                 [BookingController::class, 'show']
             )->name('bookings.show');
 
-        // T5 pembayaran ditambahkan oleh anggota 4.
+        // T5 - Pembayaran
+            Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+            Route::get('/payments/{booking}/create', [PaymentController::class, 'create'])->name('payments.create');
+            Route::post('/payments/{booking}', [PaymentController::class, 'store'])->name('payments.store');
+
+
     });
+
 
 
     Route::prefix('keeper')->name('keeper.')->middleware('role:keeper')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'keeper'])->name('dashboard');
-        
+
         // T4 - Check-out hewan
         Route::get('/checkouts', [CheckoutController::class, 'index'])->name('checkouts.index');
         Route::get('/checkouts/{booking}/create', [CheckoutController::class, 'create'])->name('checkouts.create');
