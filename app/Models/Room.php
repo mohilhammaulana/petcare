@@ -24,11 +24,74 @@ class Room extends Model
         ];
     }
 
+    // Memeriksa benturan jadwal pemesanan.
+    public function hasScheduleConflict(
+        string $start,
+        string $end,
+        ?int $except = null
+    ): bool {
+
+        return $this->bookings()
+
+            ->when(
+                $except !== null,
+                fn ($query) => $query->where(
+                    'id',
+                    '!=',
+                    $except
+                )
+            )
+
+            ->whereIn('status', [
+                'pending',
+                'confirmed',
+                'checked_in',
+            ])
+
+            ->whereDate('start_date', '<', $end)
+
+            ->whereDate('end_date', '>', $start)
+
+            ->exists();
+    }
+
+    // Memeriksa hewan yang belum diambil.
+    public function hasOverdueBooking(
+        ?int $except = null
+    ): bool {
+
+        return $this->bookings()
+
+            ->when(
+                $except !== null,
+                fn ($query) => $query->where(
+                    'id',
+                    '!=',
+                    $except
+                )
+            )
+
+            ->where(
+                'status',
+                Booking::STATUS_CHECKED_IN
+            )
+
+            ->whereDate(
+                'end_date',
+                '<=',
+                now('Asia/Jakarta')->toDateString()
+            )
+
+            ->exists();
+    }
+
+    // Relasi kamar dengan jenis hewan.
     public function animalType(): BelongsTo
     {
         return $this->belongsTo(AnimalType::class);
     }
 
+    // Relasi kamar dengan pemesanan.
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);

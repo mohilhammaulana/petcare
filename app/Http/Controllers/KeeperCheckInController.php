@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
-use App\Models\BookingDetail;
 use App\Models\Room;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -38,14 +36,22 @@ class KeeperCheckInController extends Controller
         ]);
 
         DB::transaction(function () use ($request, $booking, $data) {
+            $room = Room::whereKey($booking->room_id)->lockForUpdate()->firstOrFail();
             $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
+            if ((int) $locked->room_id !== (int) $room->id) {
+                throw ValidationException::withMessages(['room' => 'Data kamar berubah. Muat ulang halaman.']);
+            }
             if ($locked->status !== Booking::STATUS_CONFIRMED) {
                 throw ValidationException::withMessages(['status' => 'Hanya pemesanan terkonfirmasi yang dapat di-check-in.']);
             }
 
-            $room = Room::whereKey($locked->room_id)->lockForUpdate()->first();
-            if (! $room || ! in_array($room->status, ['available', 'occupied'], true)) {
-                throw ValidationException::withMessages(['room' => 'Kamar sedang tidak dapat digunakan.']);
+            $today = now('Asia/Jakarta')->toDateString();
+            if ($today < $locked->start_date->toDateString() || $today >= $locked->end_date->toDateString()) {
+                throw ValidationException::withMessages(['status' => 'Check-in hanya dapat dilakukan dalam rentang tanggal penitipan.']);
+            }
+            if ($room->status !== 'available' || $room->bookings()->where('id', '!=', $locked->id)
+                ->where('status', Booking::STATUS_CHECKED_IN)->exists()) {
+                throw ValidationException::withMessages(['room' => 'Kamar belum kosong atau sedang dalam perawatan.']);
             }
 
             $details = $locked->details()->lockForUpdate()->get();
@@ -58,14 +64,8 @@ class KeeperCheckInController extends Controller
             if ($details->count() > $room->capacity) {
                 throw ValidationException::withMessages(['room' => 'Jumlah hewan melebihi kapasitas kamar.']);
             }
-            $otherAnimals = BookingDetail::whereHas('booking', fn (Builder $query) => $query
-                ->where('room_id', $room->id)
-                ->where('id', '<>', $locked->id)
-                ->whereIn('status', ['pending', 'confirmed', 'checked_in'])
-                ->where('start_date', '<', $locked->end_date->toDateString())
-                ->where('end_date', '>', $locked->start_date->toDateString()))->count();
-            if ($otherAnimals + $details->count() > $room->capacity) {
-                throw ValidationException::withMessages(['room' => 'Kapasitas kamar telah penuh pada tanggal tersebut.']);
+            if ($room->hasScheduleConflict($locked->start_date->toDateString(), $locked->end_date->toDateString(), $locked->id)) {
+                throw ValidationException::withMessages(['room' => 'Jadwal kamar bertabrakan dengan pemesanan lain.']);
             }
 
             foreach ($details as $detail) {
