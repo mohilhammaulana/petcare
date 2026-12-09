@@ -8,6 +8,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\AdminPaymentController;
+use App\Http\Controllers\ReportController;
 
 // Halaman publik hanya baca.
 Route::get('/', fn () => view('welcome'))->name('home');
@@ -34,7 +35,11 @@ Route::middleware('auth')->group(function () {
             Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
             Route::post('/payments/{payment}/confirm', [AdminPaymentController::class, 'confirm'])->name('payments.confirm');
             Route::post('/payments/{payment}/reject', [AdminPaymentController::class, 'reject'])->name('payments.reject');
+            
+            // Laporan rekap (Query Builder)
+            Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         // Tambahkan route M2, M3, T2 dan laporan di sini saat integrasi.
+
     });
 
     Route::prefix('pengguna')
