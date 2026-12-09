@@ -146,10 +146,6 @@ class PaymentTest extends TestCase
 
     public function test_admin_can_open_reports(): void
 {
-    if (DB::connection()->getDriverName() !== 'pgsql') {
-        $this->markTestSkipped('Laporan memakai SQL khusus PostgreSQL.');
-    }
-
     $this->actingAs($this->admin)
         ->get(route('admin.reports.index'))
         ->assertOk();
