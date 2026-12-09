@@ -5,6 +5,7 @@ use App\Http\Controllers\CarePackageController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\CheckoutController;
 
 // Halaman publik hanya baca.
 Route::get('/', fn () => view('welcome'))->name('home');
@@ -64,6 +65,10 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('keeper')->name('keeper.')->middleware('role:keeper')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'keeper'])->name('dashboard');
-        // T3 check-in dan T4 check-out ditambahkan saat modul tersedia.
+        
+        // T4 - Check-out hewan
+        Route::get('/checkouts', [CheckoutController::class, 'index'])->name('checkouts.index');
+        Route::get('/checkouts/{booking}/create', [CheckoutController::class, 'create'])->name('checkouts.create');
+        Route::post('/checkouts/{booking}', [CheckoutController::class, 'store'])->name('checkouts.store');
     });
 });
