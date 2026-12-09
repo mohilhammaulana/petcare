@@ -39,7 +39,11 @@ class RoomController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->merge(['code' => strtoupper((string) $request->input('code'))]);
-        Room::create($this->validated($request));
+        $data = $this->validated($request);
+        if ($data['status'] === 'occupied') {
+            throw ValidationException::withMessages(['status' => 'Status terisi hanya dapat dihasilkan oleh check-in.']);
+        }
+        Room::create($data);
 
         return redirect()->route('admin.rooms.index')->with('success', 'Kamar berhasil ditambahkan.');
     }
@@ -68,6 +72,9 @@ class RoomController extends Controller
             }
 
             $occupied = $lockedRoom->bookings()->where('status', Booking::STATUS_CHECKED_IN)->exists();
+            if (! $occupied && $data['status'] === 'occupied') {
+                throw ValidationException::withMessages(['status' => 'Status terisi hanya dapat dihasilkan oleh check-in.']);
+            }
             if ($occupied && $data['status'] !== 'occupied') {
                 throw ValidationException::withMessages(['status' => 'Status kamar tidak dapat diubah selama masih ada hewan yang check-in.']);
             }

@@ -1,10 +1,10 @@
 # PetCare — Penitipan dan Perawatan Hewan
 
-Project UAS PWBF. Laravel 12 dan MySQL. Aplikasi ini mempertahankan autentikasi/RBAC, paket perawatan, dan transaksi pemesanan multi-hewan sambil melengkapi modul PetCare.
+Project UAS PWBF. Laravel 12 dan PostgreSQL. Aplikasi ini mempertahankan autentikasi/RBAC, paket perawatan, dan transaksi pemesanan multi-hewan sambil melengkapi modul PetCare.
 
 ## Menjalankan project
 
-Syarat: PHP >= 8.2 sesuai composer.lock (aktifkan PDO MySQL, mbstring, DOM/XML dan ekstensi Composer yang diperlukan), Composer, MySQL 8, Git. Tampilan memakai CSS lokal di `public/css/petcare.css`; tidak membutuhkan npm.
+Syarat: PHP >= 8.2 sesuai composer.lock (aktifkan PDO PostgreSQL (`pdo_pgsql`), mbstring, DOM/XML dan ekstensi Composer yang diperlukan), Composer, PostgreSQL, Git. Tampilan memakai CSS lokal di `public/css/`; tidak membutuhkan npm. Foto dan font publik masih memerlukan koneksi internet.
 
 Untuk laptop yang sudah memiliki project, **jangan ganti `.env`, jangan hapus `.git`, dan jangan jalankan `migrate:fresh`**. Salin file hasil perbaikan ke project lokal setelah membuat backup. Untuk instalasi baru:
 
@@ -14,17 +14,17 @@ Copy-Item .env.example .env
 php artisan key:generate
 ```
 
-Untuk membuat database baru beserta tabel, view, function, stored procedure, trigger, dan master role/jenis hewan, impor `database/mysql_petcare.sql` melalui phpMyAdmin atau MySQL CLI. File ini tidak membuat akun demo, paket, kamar, atau transaksi. Sesuaikan `DB_USERNAME` dan `DB_PASSWORD` pada `.env`, lalu jalankan:
+Untuk **instalasi baru**, buat database PostgreSQL kosong `petcare_db` melalui pgAdmin, sesuaikan `DB_CONNECTION=pgsql`, `DB_PORT=5432`, `DB_USERNAME` dan `DB_PASSWORD` di `.env`, kemudian jalankan perintah berikut. Gunakan migration dan seeder Laravel; `database/mysql_petcare.sql` adalah artefak versi MySQL lama, **jangan diimpor ke PostgreSQL**. Untuk database yang sudah berisi data, tinjau migration pending dan buat backup database sebelum menjalankan migration; jangan mengulang seeder tanpa memeriksa isinya.
 
 ```powershell
 php artisan config:clear
 php artisan migrate:status
-php artisan migrate
+php artisan migrate --seed
 php artisan storage:link
 php artisan serve --host=127.0.0.1 --port=9000 --no-reload
 ```
 
-Jika storage link sudah ada, tidak perlu membuatnya ulang. Setelah memindahkan project dari folder lama, periksa apakah link masih mengarah ke folder yang benar. Gunakan port lain yang sebelumnya berfungsi jika 9000 tidak tersedia, dan sesuaikan APP_URL pada `.env`.
+Jika storage link sudah ada, tidak perlu membuatnya ulang. Setelah memindahkan project dari folder lama, periksa apakah link masih mengarah ke folder yang benar. Gunakan port lain yang sebelumnya berfungsi jika 9000 tidak tersedia, misalnya `php -S 127.0.0.1:9876 -t public` dari root project, dan sesuaikan APP_URL pada `.env`.
 
 Alamat: `http://127.0.0.1:9000/`, `/login`, `/register`, `/paket`, `/admin/care-packages`, `/admin/animal-types`, `/admin/rooms`, `/admin/bookings`, `/keeper/check-ins`.
 
@@ -80,7 +80,7 @@ erDiagram
     CARE_PACKAGES ||--o{ BOOKING_DETAILS : care_package_id
 ```
 
-Skema telah dibuat melalui migration dan skrip MySQL. Informasi admin/waktu konfirmasi disimpan di `bookings`; keeper/waktu check-in di `bookings`; kondisi awal disimpan per hewan di `booking_details`.
+Skema aktif didefinisikan oleh migration Laravel. Informasi admin/waktu konfirmasi disimpan di `bookings`; keeper/waktu check-in di `bookings`; kondisi awal disimpan per hewan di `booking_details`.
 
 ## Pengujian
 
@@ -90,7 +90,7 @@ php artisan route:list
 php artisan test
 ```
 
-`phpunit.xml` menggunakan SQLite `:memory:` secara eksplisit untuk pengujian lokal terisolasi, bukan database MySQL project. Aktifkan `pdo_sqlite`, `mbstring`, `dom`, `xmlwriter` dan ekstensi PHPUnit lain. Pengujian SQLite tidak menggantikan pengujian skrip pada server MySQL. Jangan arahkan RefreshDatabase ke database kerja.
+`phpunit.xml` menggunakan SQLite `:memory:` secara eksplisit untuk pengujian lokal terisolasi, bukan database PostgreSQL project. Aktifkan `pdo_sqlite`, `mbstring`, `dom`, `xmlwriter` dan ekstensi PHPUnit lain. Pengujian SQLite tidak menggantikan pengujian integrasi dan penguncian transaksi pada PostgreSQL. Jangan arahkan RefreshDatabase ke database kerja.
 
 ## Git workflow
 

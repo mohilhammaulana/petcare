@@ -1,41 +1,5 @@
-@extends('layouts.auth')
-
-@section('title', 'Login')
-
-@section('authContent')
-
-    <h2>Masuk ke akun</h2>
-
-    <form action="{{ route('login.process') }}" method="POST">
-
-        @csrf
-
-        <label for="email">Email</label>
-
-        <input type="email"
-               id="email"
-               name="email"
-               value="{{ old('email') }}"
-               placeholder="Masukkan email"
-               autocomplete="email"
-               required>
-
-        <label for="password">Password</label>
-
-        <input type="password"
-               id="password"
-               name="password"
-               placeholder="Masukkan password"
-               autocomplete="current-password"
-               required>
-
-        <button type="submit" class="btn">Login</button>
-
-    </form>
-
-    <div class="footer">
-        Belum memiliki akun?
-        <a href="{{ route('register') }}">Daftar sekarang</a>
-    </div>
-
+@extends('layouts.public')
+@section('title', 'Masuk')
+@section('content')
+<section class="auth-section"><div class="auth-image"><img src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=1100&q=85" alt="Anjing kecil menikmati waktu bersama pemiliknya"><div class="auth-image-copy"><span>PETCARE</span><h2>Yang terbaik untuk sahabat terbaik.</h2></div></div><div class="auth-panel"><span class="eyebrow">SELAMAT DATANG KEMBALI</span><h1>Senang bertemu lagi.</h1><p>Masuk untuk melihat pemesanan hewan kesayangan Anda.</p><form method="POST" action="{{ route('login.process') }}" class="form-stack">@csrf<label class="field"><span>Email</span><input type="email" name="email" value="{{ old('email') }}" autocomplete="email" placeholder="nama@email.com" required autofocus>@error('email')<small class="field-error">{{ $message }}</small>@enderror</label><label class="field"><span>Kata sandi</span><input type="password" name="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>@error('password')<small class="field-error">{{ $message }}</small>@enderror</label><button class="button button-primary button-wide" type="submit">Masuk ke akun <span>↗</span></button></form><p class="auth-switch">Belum punya akun? <a href="{{ route('register') }}">Buat akun baru</a></p><a class="back-home" href="{{ route('home') }}">← Kembali ke beranda</a></div></section>
 @endsection

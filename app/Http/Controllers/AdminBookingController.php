@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
-use App\Models\BookingDetail;
 use App\Models\Room;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -36,31 +35,28 @@ class AdminBookingController extends Controller
     {
         $booking->load(['user', 'room.animalType', 'details.carePackage.animalType', 'reviewer', 'keeper']);
         $animalCount = $booking->details->count();
-        $reservedElsewhere = 0;
-        if ($booking->room) {
-            $reservedElsewhere = BookingDetail::whereHas('booking', fn (Builder $query) => $query
-                ->where('room_id', $booking->room_id)
-                ->where('id', '<>', $booking->id)
-                ->whereIn('status', ['pending', 'confirmed', 'checked_in'])
-                ->where('start_date', '<', $booking->end_date->toDateString())
-                ->where('end_date', '>', $booking->start_date->toDateString()))->count();
-        }
         $roomAvailable = $booking->room
             && $booking->room->status !== 'maintenance'
-            && $reservedElsewhere + $animalCount <= $booking->room->capacity;
+            && $booking->start_date->toDateString() >= now('Asia/Jakarta')->toDateString()
+            && $animalCount > 0 && $animalCount <= $booking->room->capacity
+            && ! $booking->room->hasOverdueBooking($booking->id)
+            && ! $booking->room->hasScheduleConflict($booking->start_date->toDateString(), $booking->end_date->toDateString(), $booking->id);
 
-        return view('admin.bookings.show', compact('booking', 'animalCount', 'reservedElsewhere', 'roomAvailable'));
+        return view('admin.bookings.show', compact('booking', 'animalCount', 'roomAvailable'));
     }
 
     public function confirm(Request $request, Booking $booking): RedirectResponse
     {
         DB::transaction(function () use ($request, $booking) {
+            $room = Room::whereKey($booking->room_id)->lockForUpdate()->firstOrFail();
             $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
+            if ((int) $locked->room_id !== (int) $room->id) {
+                throw ValidationException::withMessages(['room' => 'Data kamar berubah. Muat ulang halaman.']);
+            }
             if ($locked->status !== Booking::STATUS_PENDING) {
                 throw ValidationException::withMessages(['status' => 'Pemesanan ini sudah diproses dan tidak dapat diproses ulang.']);
             }
 
-            $room = Room::whereKey($locked->room_id)->lockForUpdate()->first();
             if (! $room || $room->status === 'maintenance') {
                 throw ValidationException::withMessages(['room' => 'Kamar tidak tersedia atau sedang dalam perawatan.']);
             }
@@ -73,14 +69,12 @@ class AdminBookingController extends Controller
                 throw ValidationException::withMessages(['room' => 'Jenis hewan pada paket tidak sesuai dengan jenis kamar.']);
             }
 
-            $otherAnimals = BookingDetail::whereHas('booking', fn (Builder $query) => $query
-                ->where('room_id', $room->id)
-                ->where('id', '<>', $locked->id)
-                ->whereIn('status', ['pending', 'confirmed', 'checked_in'])
-                ->where('start_date', '<', $locked->end_date->toDateString())
-                ->where('end_date', '>', $locked->start_date->toDateString()))->count();
-            if ($otherAnimals + $details->count() > $room->capacity) {
-                throw ValidationException::withMessages(['room' => 'Kapasitas kamar tidak mencukupi untuk tanggal pemesanan ini.']);
+            if ($locked->start_date->toDateString() < now('Asia/Jakarta')->toDateString()) {
+                throw ValidationException::withMessages(['status' => 'Tanggal mulai penitipan sudah terlewat.']);
+            }
+            if ($details->count() > $room->capacity || $room->hasOverdueBooking($locked->id)
+                || $room->hasScheduleConflict($locked->start_date->toDateString(), $locked->end_date->toDateString(), $locked->id)) {
+                throw ValidationException::withMessages(['room' => 'Kamar tidak tersedia untuk jadwal pemesanan ini.']);
             }
 
             $locked->update([
@@ -96,7 +90,11 @@ class AdminBookingController extends Controller
     public function reject(Request $request, Booking $booking): RedirectResponse
     {
         DB::transaction(function () use ($request, $booking) {
+            $room = Room::whereKey($booking->room_id)->lockForUpdate()->firstOrFail();
             $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
+            if ((int) $locked->room_id !== (int) $room->id) {
+                throw ValidationException::withMessages(['room' => 'Data kamar berubah. Muat ulang halaman.']);
+            }
             if ($locked->status !== Booking::STATUS_PENDING) {
                 throw ValidationException::withMessages(['status' => 'Pemesanan ini sudah diproses dan tidak dapat diproses ulang.']);
             }

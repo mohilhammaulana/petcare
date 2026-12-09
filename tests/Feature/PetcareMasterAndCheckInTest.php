@@ -119,7 +119,7 @@ class PetcareMasterAndCheckInTest extends TestCase
         $owner = $this->account('pengguna@petcare.test');
         $admin = $this->account('admin@petcare.test');
         $keeper = $this->account('keeper@petcare.test');
-        $booking = $this->createBooking($owner, $this->bookingPayload());
+        $booking = $this->createBooking($owner, array_replace($this->bookingPayload(), ['start_date' => now('Asia/Jakarta')->toDateString()]));
         $this->actingAs($admin)->post(route('admin.bookings.confirm', $booking))->assertRedirect();
 
         $this->actingAs($keeper)->get(route('keeper.check-ins.index'))->assertOk()->assertSee($booking->booking_code);
@@ -142,5 +142,40 @@ class PetcareMasterAndCheckInTest extends TestCase
         $this->actingAs($owner)->get(route('pengguna.bookings.show', $booking))->assertOk()->assertSee('Dalam Penitipan');
         $this->actingAs($keeper)->post(route('keeper.check-ins.store', $booking), ['conditions' => $conditions])
             ->assertSessionHasErrors('status');
+    }
+
+    public function test_kamar_tidak_boleh_dipesan_bersamaan_meski_kapasitas_cukup(): void
+    {
+        $payload = $this->bookingPayload();
+        Room::findOrFail($payload['room_id'])->update(['capacity' => 10]);
+        $owner = $this->account('pengguna@petcare.test');
+        $this->createBooking($owner, $payload);
+        $this->actingAs($owner)->postJson(route('pengguna.bookings.store'), $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors('room_id');
+        $this->assertDatabaseCount('bookings', 1);
+        $payload['start_date'] = $payload['end_date'];
+        $payload['end_date'] = now('Asia/Jakarta')->addDays(14)->toDateString();
+        $this->createBooking($owner, $payload);
+        $this->assertDatabaseCount('bookings', 2);
+    }
+
+    public function test_keeper_tidak_boleh_check_in_sebelum_jadwal(): void
+    {
+        $booking = $this->createBooking($this->account('pengguna@petcare.test'), $this->bookingPayload());
+        $this->actingAs($this->account('admin@petcare.test'))->post(route('admin.bookings.confirm', $booking))->assertSessionHasNoErrors();
+        $conditions = $booking->details->mapWithKeys(fn ($detail) => [$detail->id => 'Baik'])->all();
+        $this->actingAs($this->account('keeper@petcare.test'))->post(route('keeper.check-ins.store', $booking), ['conditions' => $conditions])
+            ->assertSessionHasErrors('status');
+        $this->assertSame(Booking::STATUS_CONFIRMED, $booking->fresh()->status);
+        $this->assertSame('available', $booking->room->fresh()->status);
+    }
+
+    public function test_admin_tidak_boleh_konfirmasi_jadwal_terlewat(): void
+    {
+        $booking = $this->createBooking($this->account('pengguna@petcare.test'), $this->bookingPayload());
+        $booking->update(['start_date' => now('Asia/Jakarta')->subDay()->toDateString()]);
+        $this->actingAs($this->account('admin@petcare.test'))->post(route('admin.bookings.confirm', $booking))->assertSessionHasErrors('status');
+        $this->assertSame(Booking::STATUS_PENDING, $booking->fresh()->status);
+        $this->assertNull($booking->fresh()->reviewed_at);
     }
 }

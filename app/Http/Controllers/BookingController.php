@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
-use App\Models\BookingDetail;
 use App\Models\CarePackage;
 use App\Models\Room;
 use Carbon\CarbonImmutable;
@@ -155,33 +154,16 @@ class BookingController extends Controller
                 ]);
             }
 
-            // 5. Memeriksa hewan yang belum diambil
-            $hasOverduePet = Booking::where('room_id', $room->id)
-                ->where('status', 'checked_in')
-                ->whereDate(
-                    'end_date',
-                    '<=',
-                    now('Asia/Jakarta')->toDateString()
-                )
-                ->exists();
-
-            if ($hasOverduePet) {
+            // Satu kamar hanya untuk satu pemesanan pada jadwal yang sama.
+            if ($room->hasOverdueBooking()) {
                 throw ValidationException::withMessages([
                     'room_id' => 'Kamar masih ditempati hewan yang belum diambil. Silakan pilih kamar lain.',
                 ]);
             }
 
-            // 6. Memeriksa total hewan pada jadwal yang bertumpang tindih.
-            $reservedAnimals = BookingDetail::whereHas('booking', function ($query) use ($room, $data) {
-                $query->where('room_id', $room->id)
-                    ->whereIn('status', ['pending', 'confirmed', 'checked_in'])
-                    ->where('start_date', '<', $data['end_date'])
-                    ->where('end_date', '>', $data['start_date']);
-            })->count();
-
-            if ($reservedAnimals + count($data['pets']) > $room->capacity) {
+            if ($room->hasScheduleConflict($data['start_date'], $data['end_date'])) {
                 throw ValidationException::withMessages([
-                    'room_id' => 'Kapasitas kamar tidak cukup pada tanggal tersebut. Pilih kamar atau tanggal lain.',
+                    'room_id' => 'Kamar sudah dipesan pada tanggal tersebut. Pilih kamar atau tanggal lain.',
                 ]);
             }
 
