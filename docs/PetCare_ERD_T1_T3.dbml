@@ -1,0 +1,104 @@
+// PetCare - ERD bisnis sementara T1–T3. PostgreSQL.
+// Berdasarkan migration ZIP Develop Terbaru dan patch integrasi tanpa perubahan migration.
+// Tabel infrastruktur Laravel tidak ditampilkan; T4/T5 belum dibuat.
+Project PetCare {
+  database_type: 'PostgreSQL'
+}
+
+Table roles {
+  id bigint [pk, increment, not null]
+  name varchar(50) [not null, unique]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table users {
+  id bigint [pk, increment, not null]
+  role_id bigint [not null]
+  name varchar(255) [not null]
+  email varchar(255) [not null, unique]
+  email_verified_at timestamp [null]
+  password varchar(255) [not null]
+  remember_token varchar(100) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table animal_types {
+  id bigint [pk, increment, not null]
+  code varchar(30) [not null, unique]
+  name varchar(100) [not null]
+  description text [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table care_packages {
+  id bigint [pk, increment, not null]
+  animal_type_id bigint [not null]
+  code varchar(30) [not null, unique]
+  name varchar(150) [not null]
+  daily_price decimal(14,2) [not null]
+  facilities text [not null]
+  description text [null]
+  image varchar(255) [null]
+  is_active boolean [not null, default: true]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table rooms {
+  id bigint [pk, increment, not null]
+  animal_type_id bigint [not null]
+  code varchar(30) [not null, unique]
+  name varchar(150) [not null]
+  capacity integer [not null, default: 1]
+  status varchar(30) [not null, default: 'available']
+  description text [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table bookings {
+  id bigint [pk, increment, not null]
+  booking_code varchar(50) [not null, unique]
+  user_id bigint [not null]
+  room_id bigint [not null]
+  start_date date [not null]
+  end_date date [not null]
+  total_price decimal(14,2) [not null]
+  status varchar(30) [not null, default: 'pending']
+  reviewed_by bigint [null]
+  reviewed_at timestamp [null]
+  checked_in_by bigint [null]
+  checked_in_at timestamp [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  indexes {
+    (room_id, status, start_date, end_date)
+  }
+}
+
+Table booking_details {
+  id bigint [pk, increment, not null]
+  booking_id bigint [not null]
+  care_package_id bigint [not null]
+  pet_name varchar(150) [not null]
+  pet_age integer [null]
+  daily_price decimal(14,2) [not null]
+  duration integer [not null]
+  subtotal decimal(14,2) [not null]
+  special_notes text [null]
+  initial_condition text [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+Ref: users.role_id > roles.id [delete: restrict]
+Ref: care_packages.animal_type_id > animal_types.id [delete: restrict]
+Ref: rooms.animal_type_id > animal_types.id [delete: restrict]
+Ref: bookings.user_id > users.id [delete: restrict]
+Ref: bookings.room_id > rooms.id [delete: restrict]
+Ref: bookings.reviewed_by > users.id [delete: set null]
+Ref: bookings.checked_in_by > users.id [delete: set null]
+Ref: booking_details.booking_id > bookings.id [delete: restrict]
+Ref: booking_details.care_package_id > care_packages.id [delete: restrict]
