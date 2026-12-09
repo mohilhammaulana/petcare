@@ -134,6 +134,13 @@
             Silakan datang sesuai jadwal penitipan.
         </p>
 
+    @elseif($booking->status === 'checked_in')
+
+        <p>
+            Hewan telah check-in pada {{ $booking->checked_in_at?->format('d/m/Y H:i') ?? '—' }}
+            dan dicatat oleh Keeper {{ $booking->keeper?->name ?? '—' }}.
+        </p>
+
     @elseif($booking->status === 'rejected')
 
         <p>
@@ -283,6 +290,10 @@
                     Catatan:
                     {{ $detail->special_notes ?: '-' }}
                 </p>
+
+                @if($detail->initial_condition)
+                    <p><strong>Kondisi awal saat check-in:</strong> {{ $detail->initial_condition }}</p>
+                @endif
 
                 <p class="price">
                     Subtotal:

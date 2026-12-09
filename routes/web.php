@@ -9,6 +9,10 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\AdminPaymentController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\AnimalTypeController;
+use App\Http\Controllers\AdminBookingController;
+use App\Http\Controllers\KeeperCheckInController;
+use App\Http\Controllers\RoomController;
 
 // Halaman publik hanya baca.
 Route::get('/', fn () => view('welcome'))->name('home');
@@ -30,16 +34,22 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
         Route::resource('care-packages', CarePackageController::class)
             ->parameters(['care-packages' => 'carePackage']);
+        Route::resource('animal-types', AnimalTypeController::class)->except('show')->parameters(['animal-types' => 'animalType']);
+        Route::resource('rooms', RoomController::class);
+        Route::prefix('bookings')->name('bookings.')->group(function () {
+            Route::get('/', [AdminBookingController::class, 'index'])->name('index');
+            Route::get('/{booking}', [AdminBookingController::class, 'show'])->whereNumber('booking')->name('show');
+            Route::post('/{booking}/confirm', [AdminBookingController::class, 'confirm'])->whereNumber('booking')->name('confirm');
+            Route::post('/{booking}/reject', [AdminBookingController::class, 'reject'])->whereNumber('booking')->name('reject');
+        });
 
-            // T5 - Verifikasi pembayaran
-            Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
-            Route::post('/payments/{payment}/confirm', [AdminPaymentController::class, 'confirm'])->name('payments.confirm');
-            Route::post('/payments/{payment}/reject', [AdminPaymentController::class, 'reject'])->name('payments.reject');
-            
-            // Laporan rekap (Query Builder)
-            Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
-        // Tambahkan route M2, M3, T2 dan laporan di sini saat integrasi.
+        // T5 - Verifikasi pembayaran
+        Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
+        Route::post('/payments/{payment}/confirm', [AdminPaymentController::class, 'confirm'])->name('payments.confirm');
+        Route::post('/payments/{payment}/reject', [AdminPaymentController::class, 'reject'])->name('payments.reject');
 
+        // Laporan rekap (Query Builder)
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     });
 
     Route::prefix('pengguna')
@@ -83,6 +93,11 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('keeper')->name('keeper.')->middleware('role:keeper')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'keeper'])->name('dashboard');
+
+        // T3 - Check-in hewan
+        Route::get('/check-ins', [KeeperCheckInController::class, 'index'])->name('check-ins.index');
+        Route::get('/check-ins/{booking}', [KeeperCheckInController::class, 'show'])->whereNumber('booking')->name('check-ins.show');
+        Route::post('/check-ins/{booking}', [KeeperCheckInController::class, 'store'])->whereNumber('booking')->name('check-ins.store');
 
         // T4 - Check-out hewan
         Route::get('/checkouts', [CheckoutController::class, 'index'])->name('checkouts.index');

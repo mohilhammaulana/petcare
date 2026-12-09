@@ -7,6 +7,7 @@
     --line:#dce8e6;
     --white:#fff;
     --danger:#b91c1c;
+    --accent:#f59e0b;
 }
 
 * {
@@ -17,8 +18,10 @@ body {
     margin:0;
     background:var(--bg);
     color:var(--ink);
-    font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;
+    font:15px/1.6 'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
 }
+
+h1,h2,h3,.brand { font-family:'Poppins','Inter',sans-serif; }
 
 a {
     color:var(--dark);
@@ -493,4 +496,125 @@ th {
     .shell {
         width:calc(100% - 24px);
     }
+}
+
+.nav-inner { min-height:72px; }
+.navlinks a { font-size:14px; }
+.top-user { color:var(--muted); font-size:13px; }
+.menu-toggle { display:none; border:1px solid var(--line); border-radius:8px; background:#fff; padding:8px 11px; color:var(--dark); cursor:pointer; }
+.workspace { display:grid; grid-template-columns:225px minmax(0,1fr); gap:26px; align-items:start; padding-top:30px; padding-bottom:44px; }
+.workspace-main { min-width:0; }
+.sidebar { position:sticky; top:18px; padding:18px 13px; border:1px solid var(--line); border-radius:16px; background:#fff; }
+.sidebar-label { margin:2px 8px 12px; color:#94a3a0; font-size:10px; font-weight:800; letter-spacing:1px; }
+.sidebar nav { display:grid; gap:5px; }
+.sidebar-link { display:flex; align-items:center; gap:10px; padding:10px 11px; border-radius:9px; color:#52635f; font-size:13px; font-weight:600; }
+.sidebar-link:hover,.sidebar-link.active { background:#e7f7f3; color:var(--dark); text-decoration:none; }
+.sidebar-mark { color:var(--primary); font-size:12px; }
+.sidebar-note { display:grid; grid-template-columns:32px 1fr; gap:1px 7px; margin:21px 4px 2px; padding:12px 9px; border-radius:10px; background:#f0fdfa; }
+.sidebar-note span { grid-row:span 2; align-self:center; font-size:21px; }
+.sidebar-note strong { color:var(--dark); font-size:12px; }
+.sidebar-note small { color:var(--muted); font-size:10px; }
+.site-footer { border-top:1px solid var(--line); background:#fff; }
+.footer-inner { display:flex; align-items:center; gap:18px; min-height:74px; padding-top:13px; padding-bottom:13px; }
+.footer-inner p { margin:0; color:var(--muted); font-size:12px; }
+.footer-inner > span { margin-left:auto; color:var(--muted); font-size:11px; }
+.footer-brand { font-size:18px; }
+.petcare-hero { display:grid; grid-template-columns:1fr .88fr; align-items:center; gap:48px; padding:28px 0 45px; }
+.petcare-hero-copy h1 { margin:15px 0; font-size:clamp(38px,5.2vw,64px); line-height:1.1; letter-spacing:-2.6px; }
+.petcare-hero-copy h1 span { color:var(--primary); }
+.petcare-hero-copy > p { max-width:500px; color:var(--muted); font-size:16px; }
+.petcare-hero-image { position:relative; height:430px; }
+.petcare-hero-image img { width:100%; height:100%; object-fit:cover; border-radius:48% 48% 20px 20px; }
+.photo-note { position:absolute; right:-12px; bottom:24px; display:grid; gap:2px; padding:12px 17px; border:1px solid var(--line); border-radius:11px; background:#fff; box-shadow:0 12px 28px #134e4a18; }
+.photo-note strong { color:var(--dark); font-size:12px; }
+.photo-note small { color:var(--muted); font-size:10px; }
+.hero-trust { display:flex; align-items:center; gap:8px; margin-top:25px; }
+.hero-trust > span { display:grid; width:31px; height:31px; place-items:center; border-radius:50%; background:#fff; border:1px solid var(--line); }
+.hero-trust div { display:grid; margin-left:5px; }
+.hero-trust strong { color:var(--dark); font-size:11px; }
+.hero-trust small { color:var(--muted); font-size:10px; }
+.landing-services { padding:24px 0 65px; }
+.section-heading { max-width:620px; margin:0 auto 28px; text-align:center; }
+.section-heading h2,.landing-cta h2 { margin:8px 0; font-size:clamp(24px,3vw,34px); }
+.section-heading p { color:var(--muted); }
+.service-card { position:relative; min-height:195px; }
+.service-index { color:#8ca09a; font-size:10px; font-weight:800; letter-spacing:.8px; }
+.service-icon { display:grid; width:38px; height:38px; place-items:center; margin:17px 0; border-radius:10px; background:#e5f7f2; color:var(--primary); font-size:20px; }
+.service-icon.amber { background:#fff5df; color:#d69a21; }
+.service-icon.sage { background:#edf4e8; color:#73964f; }
+.service-card h2 { margin-bottom:6px; font-size:17px; }
+.service-card p { margin:0; font-size:13px; }
+.landing-cta { margin:12px 0 26px; padding:40px 20px; border-radius:18px; background:var(--dark); color:#fff; text-align:center; }
+.landing-cta h2 { color:#fff; }
+.landing-cta .eyebrow { color:#9ce3d8; }
+.landing-cta .btn { margin-top:10px; color:var(--dark); }
+.btn-wide { width:100%; margin-top:12px; }
+.form-panel { max-width:800px; }
+.form-panel form > .form-grid { align-items:start; }
+.field-error { display:block; margin-top:4px; }
+.code-chip { display:inline-flex; padding:4px 8px; border-radius:6px; background:#e7f7f3; color:var(--dark); font-size:11px; font-weight:700; }
+.block { display:block; }
+.empty-cell { padding:34px 12px; color:var(--muted); text-align:center; }
+.status-pending { background:#fff5df; color:#a87508; }
+.status-confirmed,.status-available { background:#e8f7ee; color:#298150; }
+.status-rejected,.status-maintenance { background:#fff0ee; color:#b3544e; }
+.status-checked_in,.status-occupied { background:#e9f1ff; color:#4267a8; }
+.filter-tabs { display:flex; gap:7px; overflow:auto; margin:0 0 14px; }
+.filter-tabs a { padding:7px 11px; border-radius:20px; color:var(--muted); font-size:12px; white-space:nowrap; }
+.filter-tabs a.active,.filter-tabs a:hover { background:#e7f7f3; color:var(--dark); text-decoration:none; }
+.detail-grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(280px,.85fr); gap:18px; align-items:start; }
+.detail-panel h2,.detail-grid .panel h2 { margin-bottom:15px; }
+.detail-list { display:grid; gap:0; margin:0 0 22px; }
+.detail-list > div { display:grid; grid-template-columns:140px minmax(0,1fr); gap:14px; padding:11px 0; border-bottom:1px solid #eff4f2; }
+.detail-list dt { color:var(--muted); font-size:12px; }
+.detail-list dd { margin:0; color:var(--dark); font-size:13px; font-weight:600; }
+.notice { margin:0 0 15px; padding:12px 14px; border-radius:9px; font-size:13px; }
+.notice p { margin:5px 0 0; }
+.notice.success { background:#e9f7ee; color:#276846; }
+.notice.error { background:#fff0ee; color:#a13e38; }
+.condition-field { margin-bottom:16px; }
+.required { color:var(--danger); }
+.stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+.stats-grid.two-cols { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.stat-card { display:grid; gap:4px; padding:17px; border:1px solid var(--line); border-radius:13px; background:#fff; }
+.stat-card span { color:var(--muted); font-size:12px; }
+.stat-card strong { color:var(--dark); font:700 27px 'Poppins',sans-serif; }
+.stat-card small { color:#8b9995; font-size:10px; }
+.admin-shortcuts { margin:0 0 18px; }
+.shortcut-card { display:block; color:inherit; text-decoration:none; }
+.shortcut-card:hover { border-color:#9ddbd2; text-decoration:none; transform:translateY(-2px); }
+.shortcut-card h2 { margin:8px 0; font-size:17px; }
+.shortcut-card p { margin:0; font-size:12px; }
+.heading > a { white-space:nowrap; }
+@media(max-width:900px) {
+    .workspace { grid-template-columns:190px minmax(0,1fr); gap:16px; }
+    .petcare-hero { gap:26px; }
+    .petcare-hero-image { height:350px; }
+    .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:700px) {
+    .workspace { display:block; padding-top:18px; }
+    .menu-toggle { display:block; margin-left:auto; }
+    .nav-inner { position:relative; }
+    .nav-inner > .navlinks { margin-left:auto; }
+    .sidebar { position:fixed; z-index:20; top:72px; bottom:0; left:12px; width:min(280px,calc(100vw - 24px)); overflow:auto; box-shadow:0 18px 36px #134e4a20; transform:translateX(-120%); transition:transform .2s ease; }
+    .sidebar.is-open { transform:translateX(0); }
+    .workspace-main { padding-top:10px; }
+    .petcare-hero { grid-template-columns:1fr; padding-top:16px; }
+    .petcare-hero-image { height:320px; width:min(100%,500px); margin:auto; }
+    .detail-grid { grid-template-columns:1fr; }
+    .footer-inner { flex-wrap:wrap; gap:6px 12px; padding-top:14px; padding-bottom:14px; }
+    .footer-inner > span { width:100%; margin-left:0; }
+}
+@media(max-width:480px) {
+    .petcare-hero-copy h1 { font-size:39px; letter-spacing:-1.7px; }
+    .petcare-hero-copy > p { font-size:14px; }
+    .petcare-hero-image { height:265px; }
+    .photo-note { right:5px; bottom:12px; }
+    .landing-services { padding-bottom:40px; }
+    .stats-grid,.stats-grid.two-cols { grid-template-columns:1fr 1fr; }
+    .stat-card { padding:13px; }
+    .stat-card strong { font-size:23px; }
+    .detail-list > div { grid-template-columns:110px minmax(0,1fr); }
+    .filter-tabs { padding-bottom:3px; }
 }

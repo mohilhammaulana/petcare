@@ -34,7 +34,7 @@ class BookingController extends Controller
             ->orderBy('name')
             ->get();
 
-        $rooms = Room::with('animalType')
+        $rooms = Room::with('animalType')->whereIn('status', ['available', 'occupied'])
             ->orderBy('name')
             ->get();
 
@@ -141,6 +141,12 @@ class BookingController extends Controller
                 ]);
             }
 
+            if (! in_array($room->status, ['available', 'occupied'], true)) {
+                throw ValidationException::withMessages([
+                    'room_id' => 'Kamar sedang tidak menerima pemesanan.',
+                ]);
+            }
+
             // 4. Memeriksa kapasitas kamar
             if (count($data['pets']) > $room->capacity) {
                 throw ValidationException::withMessages([
@@ -148,36 +154,16 @@ class BookingController extends Controller
                 ]);
             }
 
-            // 5. Memeriksa hewan yang belum diambil
-            $hasOverduePet = Booking::where('room_id', $room->id)
-                ->where('status', 'checked_in')
-                ->whereDate(
-                    'end_date',
-                    '<=',
-                    now('Asia/Jakarta')->toDateString()
-                )
-                ->exists();
-
-            if ($hasOverduePet) {
+            // Satu kamar hanya untuk satu pemesanan pada jadwal yang sama.
+            if ($room->hasOverdueBooking()) {
                 throw ValidationException::withMessages([
                     'room_id' => 'Kamar masih ditempati hewan yang belum diambil. Silakan pilih kamar lain.',
                 ]);
             }
 
-            // 6. Memeriksa jadwal kamar
-            $isBooked = Booking::where('room_id', $room->id)
-                ->whereIn('status', [
-                    'pending',
-                    'confirmed',
-                    'checked_in',
-                ])
-                ->where('start_date', '<', $data['end_date'])
-                ->where('end_date', '>', $data['start_date'])
-                ->exists();
-
-            if ($isBooked) {
+            if ($room->hasScheduleConflict($data['start_date'], $data['end_date'])) {
                 throw ValidationException::withMessages([
-                    'room_id' => 'Kamar sudah dipesan pada tanggal tersebut.',
+                    'room_id' => 'Kamar sudah dipesan pada tanggal tersebut. Pilih kamar atau tanggal lain.',
                 ]);
             }
 
@@ -295,6 +281,8 @@ class BookingController extends Controller
         $booking->load([
             'room.animalType',
             'details.carePackage.animalType',
+            'reviewer',
+            'keeper',
         ]);
 
         return view('bookings.show', compact('booking'));

@@ -1,10 +1,7 @@
 @extends('layouts.packages')
 @section('title', 'Dashboard Keeper')
 @section('content')
-    <div class="heading"><div><p class="eyebrow">Dashboard / Keeper</p><h1>Selamat datang, {{ auth()->user()->name }}</h1><p class="muted">Role: {{ auth()->user()->role->name }}</p></div></div>
-    <div class="panel"><h2>Fitur tersedia</h2><a class="btn" href="{{ route('packages.catalog') }}">Lihat katalog paket</a><h2 style="margin-top:24px">Modul selanjutnya</h2><ul class="featurelist"><li>Pemesanan terkonfirmasi <span class="muted">— dalam pengembangan</span></li>
-<li>Check-in (T3) <span class="muted">— dalam pengembangan</span></li>
-<li>Pantau kamar <span class="muted">— dalam pengembangan</span></li>
-<li>Check-out (T4) <span class="muted">— dalam pengembangan</span></li>
-</ul></div>
+<div class="heading"><div><p class="eyebrow">Dashboard / Keeper</p><h1>Selamat datang, {{ auth()->user()->name }}</h1><p class="muted">Pantau kedatangan dan hewan yang sedang dititipkan.</p></div><a class="btn" href="{{ route('keeper.check-ins.index') }}">Buka antrean check-in</a></div>
+<div class="stats-grid two-cols"><article class="stat-card"><span>Menunggu check-in</span><strong>{{ $confirmedCount }}</strong><small>Pemesanan terkonfirmasi</small></article><article class="stat-card"><span>Sudah check-in</span><strong>{{ $checkedInCount }}</strong><small>Penitipan berjalan</small></article></div>
+<div class="panel"><div class="heading"><h2>Jadwal aktif</h2><a href="{{ route('keeper.check-ins.index') }}">Check-in hewan →</a></div><div class="table-wrap"><table><thead><tr><th>Kode</th><th>Pelanggan</th><th>Hewan</th><th>Jadwal</th><th>Status</th></tr></thead><tbody>@forelse($activeBookings as $booking)<tr><td>{{ $booking->booking_code }}</td><td>{{ $booking->user->name }}</td><td>{{ $booking->details->pluck('pet_name')->join(', ') }}</td><td>{{ $booking->start_date->format('d M Y') }} – {{ $booking->end_date->format('d M Y') }}</td><td>{{ $booking->status }}</td></tr>@empty<tr><td colspan="5" class="empty-cell">Tidak ada jadwal aktif.</td></tr>@endforelse</tbody></table></div></div>
 @endsection
