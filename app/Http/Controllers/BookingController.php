@@ -249,7 +249,7 @@ class BookingController extends Controller
                 'total_price' => $this->fromCents(
                     $totalCents
                 ),
-                'status' => 'pending',
+                'status' => Booking::STATUS_PENDING,
             ]);
 
             // 10. Menyimpan seluruh detail hewan

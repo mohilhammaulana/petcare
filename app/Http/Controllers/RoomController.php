@@ -79,7 +79,7 @@ class RoomController extends Controller
                 throw ValidationException::withMessages(['status' => 'Status kamar tidak dapat diubah selama masih ada hewan yang check-in.']);
             }
 
-            if ($data['status'] === 'maintenance' && $lockedRoom->bookings()->whereIn('status', ['pending', 'confirmed'])->exists()) {
+            if ($data['status'] === 'maintenance' && $lockedRoom->bookings()->whereIn('status', [Booking::STATUS_PENDING, Booking::STATUS_CONFIRMED])->exists()) {
                 throw ValidationException::withMessages(['status' => 'Kamar memiliki pemesanan aktif dan tidak dapat dipindahkan ke status perawatan.']);
             }
 
@@ -125,7 +125,7 @@ class RoomController extends Controller
     {
         $events = [];
         $bookings = Booking::withCount('details')->where('room_id', $roomId)
-            ->whereIn('status', ['pending', 'confirmed', 'checked_in'])->get();
+            ->whereIn('status', [Booking::STATUS_PENDING, Booking::STATUS_CONFIRMED, Booking::STATUS_CHECKED_IN])->get();
 
         foreach ($bookings as $booking) {
             $count = (int) $booking->details_count;

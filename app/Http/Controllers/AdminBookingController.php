@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -16,7 +17,7 @@ class AdminBookingController extends Controller
     public function index(Request $request): View
     {
         $request->validate([
-            'status' => ['nullable', 'in:pending,confirmed,rejected,checked_in,checked_out,awaiting_verification,completed'],
+            'status' => ['nullable', Rule::in(array_keys(Booking::STATUS_LABELS))],
             'search' => ['nullable', 'string', 'max:100'],
         ]);
         $search = trim((string) $request->query('search'));

@@ -82,15 +82,7 @@
 </style>
 
 @php
-    $statuses = [
-        'pending' => 'Menunggu Konfirmasi',
-        'confirmed' => 'Dikonfirmasi',
-        'rejected' => 'Ditolak',
-        'checked_in' => 'Dalam Penitipan',
-        'checked_out' => 'Sudah Diambil',
-        'awaiting_verification' => 'Verifikasi Pembayaran',
-        'completed' => 'Selesai',
-    ];
+    $statuses = \App\Models\Booking::STATUS_LABELS;
 @endphp
 
 <div class="heading">

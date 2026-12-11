@@ -1,6 +1,6 @@
-// PetCare - ERD bisnis sementara T1–T3. PostgreSQL.
-// Berdasarkan migration ZIP Develop Terbaru dan patch integrasi tanpa perubahan migration.
-// Tabel infrastruktur Laravel tidak ditampilkan; T4/T5 belum dibuat.
+// PetCare | ERD bisnis anggota 1–4 | PostgreSQL
+// Berdasarkan migration petcare(3).zip. Patch 01–04 tidak mengubah migration.
+// Tidak mencakup tabel infrastruktur Laravel; verifikasi skema lokal tetap diperlukan.
 Project PetCare {
   database_type: 'PostgreSQL'
 }
@@ -93,6 +93,34 @@ Table booking_details {
   created_at timestamp [null]
   updated_at timestamp [null]
 }
+Table checkouts {
+  id bigint [pk, increment, not null]
+  booking_id bigint [not null, unique]
+  keeper_id bigint [not null]
+  checked_out_at timestamp [not null]
+  final_condition text [not null]
+  notes text [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table payments {
+  id bigint [pk, increment, not null]
+  booking_id bigint [not null]
+  user_id bigint [not null]
+  method varchar(30) [not null]
+  amount decimal(14,2) [not null]
+  status varchar(30) [not null, default: 'pending']
+  paid_at timestamp [not null]
+  confirmed_by bigint [null]
+  confirmed_at timestamp [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  indexes {
+    (booking_id, status)
+  }
+}
+
 Ref: users.role_id > roles.id [delete: restrict]
 Ref: care_packages.animal_type_id > animal_types.id [delete: restrict]
 Ref: rooms.animal_type_id > animal_types.id [delete: restrict]
@@ -102,3 +130,8 @@ Ref: bookings.reviewed_by > users.id [delete: set null]
 Ref: bookings.checked_in_by > users.id [delete: set null]
 Ref: booking_details.booking_id > bookings.id [delete: restrict]
 Ref: booking_details.care_package_id > care_packages.id [delete: restrict]
+Ref: bookings.id - checkouts.booking_id [delete: restrict]
+Ref: checkouts.keeper_id > users.id [delete: restrict]
+Ref: payments.booking_id > bookings.id [delete: restrict]
+Ref: payments.user_id > users.id [delete: restrict]
+Ref: payments.confirmed_by > users.id [delete: restrict]

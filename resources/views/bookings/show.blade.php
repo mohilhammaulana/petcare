@@ -80,15 +80,7 @@
 </style>
 
 @php
-    $statuses = [
-        'pending' => 'Menunggu Konfirmasi',
-        'confirmed' => 'Dikonfirmasi',
-        'rejected' => 'Ditolak',
-        'checked_in' => 'Dalam Penitipan',
-        'checked_out' => 'Sudah Diambil',
-        'awaiting_verification' => 'Verifikasi Pembayaran',
-        'completed' => 'Selesai',
-    ];
+    $statuses = \App\Models\Booking::STATUS_LABELS;
 @endphp
 
 <div class="heading">
@@ -120,34 +112,38 @@
         {{ $statuses[$booking->status] ?? $booking->status }}
     </strong>
 
-    @if($booking->status === 'pending')
+    @if($booking->status === \App\Models\Booking::STATUS_PENDING)
 
         <p>
             Pemesananmu sedang menunggu
             konfirmasi dari Admin PetCare.
         </p>
 
-    @elseif($booking->status === 'confirmed')
+    @elseif($booking->status === \App\Models\Booking::STATUS_CONFIRMED)
 
         <p>
             Pemesanan telah dikonfirmasi.
             Silakan datang sesuai jadwal penitipan.
         </p>
 
-    @elseif($booking->status === 'checked_in')
+    @elseif($booking->status === \App\Models\Booking::STATUS_CHECKED_IN)
 
         <p>
             Hewan telah check-in pada {{ $booking->checked_in_at?->format('d/m/Y H:i') ?? '—' }}
             dan dicatat oleh Keeper {{ $booking->keeper?->name ?? '—' }}.
         </p>
 
-    @elseif($booking->status === 'rejected')
+    @elseif($booking->status === \App\Models\Booking::STATUS_REJECTED)
 
         <p>
             Pengajuan pemesanan tidak disetujui.
         </p>
 
-    @elseif($booking->status === 'completed')
+    @elseif($booking->status === \App\Models\Booking::STATUS_CHECKED_OUT)
+        <p>Hewan sudah diambil. Silakan lanjutkan pembayaran melalui menu Pembayaran.</p>
+    @elseif($booking->status === \App\Models\Booking::STATUS_AWAITING_VERIFICATION)
+        <p>Pembayaran sedang menunggu verifikasi Admin.</p>
+    @elseif($booking->status === \App\Models\Booking::STATUS_COMPLETED)
 
         <p>
             Seluruh proses transaksi telah selesai.

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\AnimalType;
 use App\Models\CarePackage;
 use App\Models\Role;
+use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -93,5 +94,54 @@ class CarePackageTest extends TestCase
         Storage::disk('public')->assertExists($package->image);
         $this->delete(route('admin.care-packages.destroy', $package))->assertRedirect(route('admin.care-packages.index'));
         Storage::disk('public')->assertMissing($package->image);
+    }
+
+    public function test_used_package_cannot_change_animal_type_but_can_change_price(): void
+    {
+        $data = $this->data();
+        $package = CarePackage::create($data);
+        $otherType = AnimalType::create(['code' => 'DOG', 'name' => 'Anjing']);
+        $room = Room::create([
+            'animal_type_id' => $package->animal_type_id,
+            'code' => 'TEST-CAT', 'name' => 'Kamar Uji',
+            'capacity' => 1, 'status' => 'available',
+        ]);
+        $owner = User::factory()->create([
+            'role_id' => Role::firstOrCreate(['name' => 'pengguna'])->id,
+        ]);
+        $this->actingAs($owner)->post(route('pengguna.bookings.store'), [
+            'room_id' => $room->id,
+            'start_date' => now('Asia/Jakarta')->addDays(1)->toDateString(),
+            'end_date' => now('Asia/Jakarta')->addDays(3)->toDateString(),
+            'pets' => [['care_package_id' => $package->id, 'pet_name' => 'Milo']],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('booking_details', ['care_package_id' => $package->id]);
+
+        $this->actingAs($this->admin())->putJson(
+            route('admin.care-packages.update', $package),
+            array_replace($data, ['animal_type_id' => $otherType->id])
+        )->assertUnprocessable()->assertJsonValidationErrors('animal_type_id');
+        $this->assertEquals($data['animal_type_id'], $package->fresh()->animal_type_id);
+
+        $this->put(route('admin.care-packages.update', $package),
+            array_replace($data, ['daily_price' => 75000]))
+            ->assertRedirect(route('admin.care-packages.index'));
+        $this->assertEquals('75000.00', $package->fresh()->daily_price);
+        $this->assertDatabaseHas('booking_details', [
+            'care_package_id' => $package->id, 'daily_price' => 50000,
+        ]);
+    }
+
+    public function test_unused_package_can_change_animal_type(): void
+    {
+        $data = $this->data();
+        $package = CarePackage::create($data);
+        $otherType = AnimalType::create(['code' => 'DOG', 'name' => 'Anjing']);
+
+        $this->actingAs($this->admin())->put(
+            route('admin.care-packages.update', $package),
+            array_replace($data, ['animal_type_id' => $otherType->id])
+        )->assertRedirect(route('admin.care-packages.index'));
+        $this->assertEquals($otherType->id, $package->fresh()->animal_type_id);
     }
 }

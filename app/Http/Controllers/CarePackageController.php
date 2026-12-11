@@ -6,6 +6,7 @@ use App\Models\AnimalType;
 use App\Models\CarePackage;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -91,7 +92,6 @@ class CarePackageController extends Controller
 
         unset($data['image']);
 
-        $oldImage = $carePackage->image;
         $newImage = null;
 
         if ($request->hasFile('image')) {
@@ -100,7 +100,22 @@ class CarePackageController extends Controller
         }
 
         try {
-            $carePackage->update($data);
+            $oldImage = DB::transaction(function () use ($data, $carePackage) {
+                $lockedPackage = CarePackage::whereKey($carePackage->id)
+                    ->lockForUpdate()->firstOrFail();
+
+                if ((int) $data['animal_type_id'] !== (int) $lockedPackage->animal_type_id
+                    && $lockedPackage->bookingDetails()->exists()) {
+                    throw ValidationException::withMessages([
+                        'animal_type_id' => 'Jenis hewan tidak dapat diubah karena paket sudah digunakan dalam pemesanan.',
+                    ]);
+                }
+
+                $previousImage = $lockedPackage->image;
+                $lockedPackage->update($data);
+
+                return $previousImage;
+            }, 3);
         } catch (\Throwable $e) {
             if ($newImage) {
                 Storage::disk('public')->delete($newImage);
