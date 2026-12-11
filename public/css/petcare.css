@@ -235,6 +235,10 @@ p {
     background:#dff7f1;
 }
 
+.animal-illustration {
+    background:#dff7f1;
+}
+
 .placeholder {
     display:grid;
     place-items:center;
