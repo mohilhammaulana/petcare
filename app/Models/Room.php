@@ -43,9 +43,9 @@ class Room extends Model
             )
 
             ->whereIn('status', [
-                'pending',
-                'confirmed',
-                'checked_in',
+                Booking::STATUS_PENDING,
+                Booking::STATUS_CONFIRMED,
+                Booking::STATUS_CHECKED_IN,
             ])
 
             ->whereDate('start_date', '<', $end)

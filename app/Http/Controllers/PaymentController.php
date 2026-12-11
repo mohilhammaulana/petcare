@@ -17,7 +17,7 @@ class PaymentController extends Controller
         // Tagihan: pemesanan milik sendiri yang hewannya sudah diambil
         $bills = $request->user()
             ->bookings()
-            ->where('status', 'checked_out')
+            ->where('status', Booking::STATUS_CHECKED_OUT)
             ->with(['room.animalType', 'details'])
             ->latest()
             ->get();
@@ -40,7 +40,7 @@ class PaymentController extends Controller
             403
         );
 
-        if ($booking->status !== 'checked_out') {
+        if ($booking->status !== Booking::STATUS_CHECKED_OUT) {
             return redirect()
                 ->route('pengguna.payments.index')
                 ->withErrors([
@@ -79,7 +79,7 @@ class PaymentController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($locked->status !== 'checked_out') {
+            if ($locked->status !== Booking::STATUS_CHECKED_OUT) {
                 throw ValidationException::withMessages([
                     'booking' => 'Pemesanan ini belum bisa dibayar atau sudah dibayar.',
                 ]);
@@ -97,7 +97,7 @@ class PaymentController extends Controller
             ]);
 
             // 4. Pemesanan menunggu verifikasi Admin
-            $locked->update(['status' => 'awaiting_verification']);
+            $locked->update(['status' => Booking::STATUS_AWAITING_VERIFICATION]);
         }, 3);
 
         return redirect()

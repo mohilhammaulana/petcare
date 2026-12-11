@@ -90,6 +90,61 @@ class ReportTest extends TestCase
             });
     }
 
+    public function test_room_report_sums_reserved_days_across_month_and_year(): void
+    {
+        $room = $this->makeRoom();
+
+        $this->makeBooking('completed', null, $room)->update([
+            'start_date' => '2026-12-29',
+            'end_date' => '2027-01-02',
+        ]);
+        $this->makeBooking('confirmed', null, $room)->update([
+            'start_date' => '2027-01-03',
+            'end_date' => '2027-01-06',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.reports.index', ['from' => '2026-01-01', 'to' => '2026-01-31']))
+            ->assertOk()
+            ->assertViewHas('rooms', function ($rows) use ($room) {
+                $row = $rows->firstWhere('code', $room->code);
+
+                return $row !== null
+                    && (int) $row->jumlah_pemesanan === 2
+                    && (int) $row->total_hari === 7;
+            })
+            ->assertSee('Total Hari Reservasi');
+    }
+
+    public function test_room_report_excludes_pending_and_rejected_and_keeps_unused_rooms(): void
+    {
+        $room = $this->makeRoom();
+        $unused = $this->makeRoom('maintenance');
+
+        $this->makeBooking('checked_in', null, $room)->update([
+            'start_date' => '2026-12-01',
+            'end_date' => '2026-12-04',
+        ]);
+        $this->makeBooking('pending', null, $room);
+        $this->makeBooking('rejected', null, $room);
+        $this->makeBooking('rejected', null, $unused);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.reports.index'))
+            ->assertOk()
+            ->assertViewHas('rooms', function ($rows) use ($room, $unused) {
+                $usedRow = $rows->firstWhere('code', $room->code);
+                $unusedRow = $rows->firstWhere('code', $unused->code);
+
+                return $usedRow !== null && $unusedRow !== null
+                    && (int) $usedRow->jumlah_pemesanan === 1
+                    && (int) $usedRow->total_hari === 3
+                    && (int) $unusedRow->jumlah_pemesanan === 0
+                    && (int) $unusedRow->total_hari === 0;
+            })
+            ->assertSee('Dalam Perawatan');
+    }
+
     public function test_end_date_before_start_date_is_rejected(): void
     {
         $this->actingAs($this->admin)

@@ -15,7 +15,7 @@ class CheckoutController extends Controller
     public function index()
     {
         $bookings = Booking::with(['user', 'room.animalType', 'details'])
-            ->where('status', 'checked_in')
+            ->where('status', Booking::STATUS_CHECKED_IN)
             ->orderBy('end_date')
             ->paginate(10);
 
@@ -25,7 +25,7 @@ class CheckoutController extends Controller
     // Menampilkan form check-out untuk satu pemesanan
     public function create(Booking $booking)
     {
-        if ($booking->status !== 'checked_in') {
+        if ($booking->status !== Booking::STATUS_CHECKED_IN) {
             return redirect()
                 ->route('keeper.checkouts.index')
                 ->withErrors([
@@ -68,7 +68,7 @@ class CheckoutController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($locked->status !== 'checked_in') {
+            if ($locked->status !== Booking::STATUS_CHECKED_IN) {
                 throw ValidationException::withMessages([
                     'booking' => 'Pemesanan ini sudah di-check-out atau belum di-check-in.',
                 ]);
@@ -91,12 +91,12 @@ class CheckoutController extends Controller
             ]);
 
             // 4. Mengubah status pemesanan
-            $locked->update(['status' => 'checked_out']);
+            $locked->update(['status' => Booking::STATUS_CHECKED_OUT]);
 
             // 5. Mengubah status kamar menjadi available,
             // kecuali masih ada hewan lain di kamar yang sama
             $stillOccupied = Booking::where('room_id', $room->id)
-                ->where('status', 'checked_in')
+                ->where('status', Booking::STATUS_CHECKED_IN)
                 ->exists();
 
             if (! $stillOccupied) {

@@ -44,14 +44,25 @@ class DashboardController extends Controller
 
     public function keeper()
     {
+        $today = now('Asia/Jakarta')->toDateString();
+        $confirmed = Booking::where('status', Booking::STATUS_CONFIRMED)
+            ->whereDate('end_date', '>', $today);
+
         $activeBookings = Booking::with(['user', 'room', 'details.carePackage.animalType'])
-            ->whereIn('status', [Booking::STATUS_CONFIRMED, Booking::STATUS_CHECKED_IN])
-            ->whereDate('end_date', '>=', today())->orderBy('start_date')->limit(6)->get();
+            ->where(function ($query) use ($today) {
+                $query->where('status', Booking::STATUS_CHECKED_IN)
+                    ->orWhere(function ($query) use ($today) {
+                        $query->where('status', Booking::STATUS_CONFIRMED)
+                            ->whereDate('end_date', '>', $today);
+                    });
+            })
+            ->orderBy('end_date')->orderBy('start_date')->orderBy('id')->paginate(6);
 
         return view('dashboard.keeper', [
-            'confirmedCount' => Booking::where('status', Booking::STATUS_CONFIRMED)->count(),
+            'confirmedCount' => $confirmed->count(),
             'checkedInCount' => Booking::where('status', Booking::STATUS_CHECKED_IN)->count(),
             'activeBookings' => $activeBookings,
+            'today' => $today,
         ]);
     }
 }

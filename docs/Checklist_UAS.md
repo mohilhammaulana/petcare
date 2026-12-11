@@ -1,37 +1,44 @@
-# Checklist verifikasi UAS — PetCare T1–T3
+# Checklist verifikasi UAS PetCare — kandidat final
 
-Dasar ketentuan: Tugas_Project_UAS_PWBF (1)(2).pdf, halaman 1–5. Dasar implementasi: PetCare_Develop_Terbaru.zip dan patch integrasi; hasil tes dari screenshot ketua (28 passed, 263 assertions; PR #5). Tidak menganggap uji manual selesai tanpa bukti.
+Acuan ketentuan: Tugas_Project_UAS_PWBF (1)(2).pdf, halaman 1–5. Acuan kode: petcare(3).zip, develop 0eadb4e + patch finalisasi 01–04. Checklist ini membedakan ketersediaan kode dari hasil uji aktual; tidak menyatakan seluruh persyaratan sudah disetujui dosen.
 
-| Ketentuan PDF | Kondisi / bukti | Tindakan |
+| Bagian PDF | Bukti dalam kode/dokumen | Verifikasi tersisa |
 |---|---|---|
-| 2: 3–4 mahasiswa, satu tema terdaftar | PetCare, 4 anggota menurut kelompok | Isi nama/NIM dan konfirmasi pendaftaran tema |
-| 2: Laravel + PostgreSQL | Laravel 12; konfigurasi contoh pgsql | Cek DB aktual, semua migration Ran; SQLite hanya tes |
-| 2: Docker opsional | Tidak diperlukan | Opsional |
-| 3.1: Guest dan dua role, roles FK users, middleware, 403/login | Guest, Admin, Pengguna, Keeper; role tersimpan di DB; tes autentikasi | Konfirmasi izin role tambahan Keeper; cek matriks |
-| 3.2: tiga master resource CRUD, seed, validasi, search/pagination, relasi, safe delete | M1–M3 tersedia; tes master lulus; resource M2 kecuali show | Uji tiap operasi di PostgreSQL; cek tampilan error |
-| 3.3: lima proses transaksi berbeda | T1–T3 tersedia; T4/T5 belum | Anggota 4 implementasi |
-| 3.3: tiap transaksi mengacu master, pelaku/waktu | T1 user/created_at; T2 reviewer/reviewed_at; T3 keeper/checked_in_at; semua melalui room_id | Lengkapi T4/T5 |
-| 3.3: dua transaksi mengubah data lain | T3 membuat room occupied | T4 mengembalikan available |
-| 3.3: alur status dua role | T1 Pengguna → T2 Admin | Uji status & akses |
-| 3.3: header-detail DB::transaction | bookings/booking_details, rollback diuji | Uji integrasi PostgreSQL |
-| 3.3: laporan Query Builder | Belum tersedia | Anggota 4 |
-| 3.4: migration PK/FK, ERD | 7 tabel bisnis, 9 FK dari migration | Cocokkan database aktual, update setelah T4/T5 |
-| 3.4: fillable, hash, CSRF, validasi server, Blade | Tersedia pada baseline | Audit ulang modul tambahan dan form |
-| 4.2: kontribusi tiap anggota seluruh lapisan | Ada riwayat bantuan lintas anggota | Catat kontribusi aktual dan review; jangan klaim coding yang tidak dikerjakan |
-| 6 + Lampiran A/B: README, ERD, matriks, daftar modul/akun, instalasi, seed | Dokumen sementara tersedia | Lengkapi nama/NIM, hasil final, uji instalasi bersih |
+| 2: 3–4 mahasiswa dan tema terdaftar | PetCare, 4 anggota | Isi nama/NIM; pastikan tema terdaftar |
+| 2: Laravel + PostgreSQL | Laravel 12, .env.example pgsql | Uji PostgreSQL aktual dan instalasi bersih |
+| 2: Docker | Opsional | Tidak wajib |
+| 3.1: tiga tingkat akses, role database, middleware, 403/login, matriks | Guest, Admin, Pengguna, Keeper; roles/users, RoleMiddleware, matriks | Konfirmasi role tambahan ke dosen; uji akses |
+| 3.2: tiga master resource CRUD | M1 paket, M2 jenis, M3 kamar | Uji CRUD, M2 baca via index |
+| 3.2: migration/seeder, validasi, pencarian/pagination, relasi, proteksi hapus | Controller, model, seeder dan tes tersedia | Uji semua kasus di PostgreSQL, pagination dengan data cukup |
+| 3.3: lima proses berbeda | T1 pemesanan, T2 keputusan, T3 check-in, T4 check-out, T5 pembayaran | Demo lengkap |
+| 3.3: masing-masing transaksi merujuk master lewat FK | T1–T3 via bookings.room_id dan detail paket; T4/T5 melalui FK booking_id ke bookings, lalu master | Konfirmasi dosen apakah FK tidak langsung diterima; jangan mengklaim FK langsung pada checkout/payment |
+| 3.3: pelaku dan waktu | T1 user_id/created_at; T2 reviewed_by/reviewed_at; T3 checked_in_by/checked_in_at; T4 keeper_id/checked_out_at; T5 user_id/paid_at dan confirmed_by/confirmed_at | Periksa baris database aktual |
+| 3.3: dua transaksi mengubah data lain | T3 occupied, T4 available jika kosong | Uji perubahan status kamar |
+| 3.3: status lintas role | T1–T2, T5 pengguna/Admin | Uji setuju/tolak/ulang |
+| 3.3: header-detail DB::transaction | bookings dan booking_details | Uji rollback dan konkurensi PostgreSQL |
+| 3.3: Query Builder rekap | ReportController: lima rekap dengan join/agregat | Uji nilai, periode WIB, hari reservasi di PostgreSQL |
+| 3.4: migration PK/FK, ERD | 13 migration; 9 tabel bisnis, 14 FK; ERD final tahap 59 | Bandingkan migration aktual dan ERD |
+| 3.4: fillable, hash, CSRF, validasi server, Blade | Model, seeder/auth, controller dan Blade | Uji form dan akses |
+| 4.2: kontribusi per anggota | README berisi pembagian dan bantuan lintas anggota | Isi identitas, kontribusi aktual, bukti PR/review |
+| 6: luaran README lengkap dan aplikasi berjalan dengan seeder | README, ERD, matriks, daftar modul, langkah dan akun demo | Uji clone/instalasi baru dan jalankan |
 
-## Uji manual sebelum anggota 4
+## Checklist demo dan finalisasi (centang setelah benar-benar diuji)
 
-- [ ] `git status` dan commit baseline sesuai remote develop; tidak ada perubahan kode yang belum disimpan.
-- [ ] Koneksi aplikasi `pgsql` ke database integrasi; seluruh migration Ran.
-- [ ] `php artisan test` dengan SQLite in-memory: minimal baseline 28 tes lulus.
-- [ ] Beranda, login, registrasi, dashboard tiap role dan desain anggota 2 tampil.
-- [ ] CRUD M1, M2, M3: cari, pagination (pakai data cukup), validasi, hapus data belum digunakan, cegah hapus data terpakai.
-- [ ] Login Pengguna, pilih kamar available dan paket sesuai jenis; buat booking dua hewan dengan tanggal masuk hari ini dan keluar esok/lebih jauh. Cek biaya, detail, status pending.
-- [ ] Pemesanan bentrok ditolak; jadwal bersebelahan tidak dianggap bentrok; kapasitas dan jenis paket salah ditolak.
-- [ ] Login Admin, lihat detail, setujui; booking confirmed, reviewer/waktu tercatat. Coba penolakan pada booking berbeda dan percobaan proses ulang.
-- [ ] Login Keeper, check-in booking confirmed dalam rentang; isi kondisi awal setiap hewan; booking checked_in, kamar occupied. Check-in di luar jadwal atau ulang ditolak.
-- [ ] Login Pengguna, lihat status miliknya, akses booking akun lain ditolak; guest diarahkan login, non-Admin gagal akses master.
-- [ ] Cek data aktor dan timestamp di PostgreSQL; catat hasil. Uji penguncian paralel pada database uji terpisah (bukan SQLite).
+- [ ] Seluruh patch finalisasi 01–04 diterapkan; git diff --check bersih.
+- [ ] `php artisan test` mencapai target 58 passed; catat jumlah assertions aktual.
+- [ ] `.env` lokal memakai pgsql; backup PostgreSQL; migration 13 Ran.
+- [ ] Beranda, login/registrasi/logout, dashboard tiap role dan CSS tampil.
+- [ ] M1–M3: tambah, baca, ubah, hapus data bebas; search, pagination, validasi, proteksi data terpakai; paket yang dipakai tidak boleh berubah jenis.
+- [ ] T1: multi-hewan, harga server, detail, kapasitas/jenis valid; jadwal bertabrakan ditolak, jadwal bersebelahan diizinkan.
+- [ ] T2: Admin konfirmasi/penolakan satu kali; aktor dan waktu tercatat.
+- [ ] T3: Keeper check-in sesuai jadwal, kondisi awal per hewan, kamar occupied; check-in ganda ditolak; booking terlambat tetap tampil pada dashboard.
+- [ ] T4: check-out hanya setelah check-in, kondisi akhir per booking, checkout unik, kamar available jika kosong.
+- [ ] T5: hanya pemilik dapat membayar booking checked_out, nominal server; Admin konfirmasi -> completed; penolakan -> checked_out, bayar ulang menyimpan histori.
+- [ ] Laporan: hanya confirmed payment dihitung sebagai pendapatan; periode WIB tepat; penggunaan paket/kamar sesuai definisi; kamar tanpa booking tampil 0.
+- [ ] Guest diarahkan login, role yang salah 403, pengguna tidak dapat membaca atau membayar booking akun lain.
+- [ ] Verifikasi aktor, tanggal, status, FK dan konsistensi nominal dengan query baca di pgAdmin; uji penguncian paralel di database terpisah.
+- [ ] Instalasi baru dari source bersih pada DB kosong, composer install, key generate, migrate --seed, storage:link, login demo.
+- [ ] ERD, matriks, README dan kontribusi final cocok dengan kode; nama/NIM diisi; review PR tercatat.
+- [ ] Tidak ada file sensitif yang dilacak; PR finalisasi ke develop disetujui; rilis main tanpa menimpa hasil integrasi.
 
-T4, T5 dan laporan tetap belum selesai. Jangan mengubah status database manual agar demo terlihat selesai. Setelah anggota 4 bekerja, lakukan uji T1–T5 dan rilis final melalui PR.
+Bukti terakhir: 50 passed/314 assertions pada integrasi; 52 passed/328 assertions setelah patch 01. Target 58 tes setelah patch 04. Hasil PostgreSQL dan instalasi baru belum terverifikasi. Jangan mengubah status transaksi dengan SQL hanya agar demo terlihat selesai.

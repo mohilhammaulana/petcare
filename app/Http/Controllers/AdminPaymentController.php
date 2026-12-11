@@ -14,7 +14,7 @@ class AdminPaymentController extends Controller
     public function index()
     {
         $payments = Payment::with(['booking.room', 'user'])
-            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
+            ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [Payment::STATUS_PENDING])
             ->latest()
             ->paginate(10);
 
@@ -28,7 +28,7 @@ class AdminPaymentController extends Controller
             $request,
             $payment,
             Payment::STATUS_CONFIRMED,
-            'completed'
+            Booking::STATUS_COMPLETED
         );
 
         return redirect()
@@ -43,7 +43,7 @@ class AdminPaymentController extends Controller
             $request,
             $payment,
             Payment::STATUS_REJECTED,
-            'checked_out'
+            Booking::STATUS_CHECKED_OUT
         );
 
         return redirect()

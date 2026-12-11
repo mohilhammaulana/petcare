@@ -1,67 +1,80 @@
 # PetCare — Sistem Informasi Penitipan dan Perawatan Hewan
 
-Project UAS Pengembangan Perangkat Lunak Web (Framework), kelompok 4 anggota. PetCare menyediakan katalog paket, reservasi beberapa hewan, pengelolaan kamar, persetujuan Admin, dan check-in Keeper. Laravel 12, Blade, PostgreSQL, Git/GitHub. SQLite hanya untuk automated testing.
+Project UAS Pengembangan Perangkat Lunak Web (Framework) Praktikum. PetCare mengelola katalog paket, reservasi beberapa hewan, kamar penitipan, konfirmasi, check-in, check-out, pembayaran manual dan laporan. Aplikasi menggunakan Laravel 12, Blade, Eloquent, Query Builder, PostgreSQL dan Git/GitHub. SQLite in-memory hanya digunakan untuk automated testing.
 
-**Status dokumen:** serah terima T1–T3, bukan versi final UAS. Acuan: develop `5774bf5`, patch desain dan penyelarasan T1–T3, perbaikan perbandingan tanggal Room, serta bukti pengujian integrasi commit `ca70086` (PR #5, remote develop `9c99102`): 28 passed, 263 assertions. Struktur PostgreSQL aktual dan uji manual masih harus diverifikasi pada laptop kelompok. T4, T5, dan laporan belum diimplementasikan pada acuan ini.
+**Status:** dokumentasi kandidat final anggota 1–4. Acuan source: `petcare(3).zip`, develop `0eadb4e` (PR #7), ditambah patch finalisasi 01–04. Hasil pengujian yang sudah dilaporkan: 50 passed / 314 assertions pada integrasi; 52 passed / 328 assertions setelah patch 01. Target setelah semua patch: 58 tes lulus. Hasil akhir, instalasi baru dan pengujian PostgreSQL masih perlu dibuktikan sebelum pengumpulan.
 
-## Anggota dan pembagian tanggung jawab
+## Anggota dan kontribusi
 
-Isi nama/NIM serta bukti kontribusi asli sebelum pengumpulan. Penanggung jawab sesuai PDF bagian 4.2; bantuan lintas anggota harus dicatat apa adanya.
+Isi nama/NIM asli dan lengkapi bukti kontribusi, termasuk review PR. Pembagian tanggung jawab mengikuti bagian 4.2 PDF UAS; bantuan lintas anggota dicatat terpisah.
 
-| Anggota | Nama / NIM | Penanggung jawab | Kontribusi yang diketahui / perlu dilengkapi |
+| Anggota | Nama / NIM | Tanggung jawab | Kontribusi tercatat / perlu dilengkapi |
 |---|---|---|---|
-| 1 (ketua) | [isi nama dan NIM] | Repository, branch, autentikasi, RBAC, seeder akun, M1, T1 | Fondasi aplikasi; integrasi gabungan PR #5. |
-| 2 | [isi nama dan NIM] | Layout Blade, Guest, dashboard, M2, T2 | Desain dan implementasi M2/T2; ikut mengerjakan M3/T3 pada commit `046751d`. |
-| 3 | [isi nama dan NIM] | Automated testing, README, ERD, M3, T3; Docker opsional | Commit `74954ee` CRUD kamar; lengkapi kontribusi aktual T3, pengujian dan dokumen. |
-| 4 | [isi nama dan NIM] | T4, T5, laporan Query Builder, review PR | Belum dikerjakan pada baseline; isi setelah pelaksanaan. |
+| 1 (ketua) | [Nama 1] / [NIM 1] | Repo, branch, auth, RBAC, seeder akun, M1, T1 | Fondasi aplikasi dan integrasi PR #5; penyempurnaan M1 |
+| 2 | [Nama 2] / [NIM 2] | Layout Blade, Guest, dashboard, M2, T2 | M2/T2 dan bantuan M3/T3 (commit `046751d`, PR #4) |
+| 3 | [Nama 3] / [NIM 3] | Automated testing, README, ERD, M3, T3; Docker opsional | CRUD kamar (commit `74954ee`); lengkapi bukti T3, testing dan dokumentasi yang benar-benar dikerjakan |
+| 4 | [Nama 4] / [NIM 4] | T4, T5, Query Builder, review PR | T4/T5/laporan dan tes (PR #7); lengkapi bukti review aktual |
 
-## Modul
+## Data master dan transaksi
 
-| ID | Modul | Pelaku | Status implementasi |
+| ID | Modul | Pelaku | Implementasi utama |
 |---|---|---|---|
-| M1 | Paket perawatan | Admin | Tersedia |
-| M2 | Jenis hewan | Admin | Tersedia |
-| M3 | Kamar penitipan | Admin | Tersedia |
-| T1 | Pemesanan header-detail | Pengguna | Tersedia |
-| T2 | Konfirmasi / penolakan | Admin | Tersedia |
-| T3 | Check-in dan kondisi awal tiap hewan | Keeper | Tersedia |
-| T4 | Check-out | Keeper | Rencana anggota 4 |
-| T5 | Pembayaran manual simulasi dan verifikasi | Pengguna, Admin | Rencana anggota 4 |
-| — | Laporan transaksi Query Builder | Admin | Rencana anggota 4 |
+| M1 | Paket perawatan | Admin | CarePackageController, care_packages |
+| M2 | Jenis hewan | Admin | AnimalTypeController, animal_types |
+| M3 | Kamar penitipan | Admin | RoomController, rooms |
+| T1 | Pemesanan header-detail | Pengguna | BookingController, bookings + booking_details |
+| T2 | Konfirmasi / penolakan | Admin | AdminBookingController, bookings |
+| T3 | Check-in dan kondisi awal per hewan | Keeper | KeeperCheckInController, bookings + booking_details + rooms |
+| T4 | Check-out, kondisi akhir per booking | Keeper | CheckoutController, checkouts + bookings + rooms |
+| T5 | Pembayaran manual dan verifikasi | Pengguna, Admin | PaymentController, AdminPaymentController, payments + bookings |
+| — | Laporan rekap Query Builder | Admin | ReportController |
 
-T1: `pending` → T2: `confirmed` atau `rejected` → T3: `checked_in` (hanya jika confirmed). Satu kamar untuk satu pemesanan pada jadwal yang sama; beberapa hewan boleh berada pada satu booking sesuai kapasitas dan jenis kamar. Rentang tanggal masuk inklusif, keluar eksklusif. Check-in mengubah kamar `available` menjadi `occupied`; kamar `maintenance` tidak menerima booking. Checkout belum ada, jadi jangan mengubah status kamar manual untuk menyimulasikan checkout.
+### Alur bisnis
 
-## ERD dan dokumentasi
+`pending` → `confirmed` → `checked_in` → `checked_out` → `awaiting_verification` → `completed`.
 
-![ERD bisnis T1–T3](docs/PetCare_ERD_T1_T3.png)
+- T2 dapat mengubah pending menjadi rejected (ditolak). Konfirmasi tidak mengubah kamar menjadi occupied.
+- T1: satu kamar untuk satu booking pada jadwal yang bertabrakan; beberapa hewan dalam satu booking diperbolehkan sesuai kapasitas dan jenis kamar. Tanggal masuk inklusif, tanggal keluar eksklusif. Harga disalin dari database ke detail booking; perubahan harga paket tidak mengubah nominal historis.
+- T3: hanya booking confirmed dalam rentang tanggal, kamar available; simpan kondisi awal tiap hewan dan ubah kamar menjadi occupied. Booking checked_in yang lewat tanggal keluar masih tampil di dashboard Keeper (patch 02).
+- T4: hanya booking checked_in, satu checkout per booking. Catat kondisi akhir dan Keeper/waktu. Kamar kembali available bila tidak ada booking checked_in lain pada kamar itu.
+- T5: hanya pemilik booking checked_out dapat mengajukan pembayaran. Nominal dari total_price; metode transfer, QRIS atau tunai adalah simulasi pencatatan manual, bukan payment gateway. Admin mengonfirmasi atau menolak. Jika ditolak, booking kembali checked_out, histori pembayaran tetap ada dan pengguna boleh mengajukan ulang. Status payment tersendiri: pending, confirmed, rejected.
+- Laporan: pendapatan per bulan dan jenis hewan (hanya pembayaran confirmed; filter periode WIB berdasarkan confirmed_at), booking per status, penggunaan paket (tidak menghitung rejected), penggunaan kamar (hari reservasi, bukan durasi aktual; tidak menghitung pending/rejected). Tiga rekap terakhir tidak mengikuti filter pendapatan.
 
-- [Sumber ERD DBML](docs/PetCare_ERD_T1_T3.dbml)
+## ERD dan dokumen
+
+![ERD bisnis PetCare](docs/PetCare_ERD_Final.png)
+
+- [ERD SVG](docs/PetCare_ERD_Final.svg) · [DBML](docs/PetCare_ERD_Final.dbml)
 - [Kamus data](docs/Kamus_Data.md)
-- [Matriks hak akses](docs/Matriks_Hak_Akses.md)
-- [Panduan anggota 4](docs/Panduan_Anggota_4.md)
-- [Checklist UAS dan verifikasi](docs/Checklist_UAS.md)
+- [Matriks hak akses lengkap](docs/Matriks_Hak_Akses.md)
+- [Checklist UAS](docs/Checklist_UAS.md)
+- [Ringkasan implementasi anggota 4](docs/Panduan_Anggota_4.md)
 
-## Matriks akses ringkas (aktual T1–T3)
+ERD bisnis terdiri dari 9 tabel dan 14 FK, tidak mencakup tabel infrastruktur Laravel. Cocokkan dengan migration dan PostgreSQL aktual.
 
-C = create, R = read, U = update, D = delete; — = tidak ada akses langsung. Pengguna hanya dapat membaca booking sendiri. Akses tidak langsung ditandai dengan *.
+## Matriks hak akses ringkas
 
-| Fitur | Guest | Admin | Pengguna | Keeper |
+| Fitur | Guest | Admin (Role 1) | Pengguna (Role 2) | Keeper (tambahan) |
 |---|---|---|---|---|
+| Beranda | R | R | R | R |
+| Login / registrasi | C sesi / akun | — | — | — |
+| Dashboard | — | R sendiri | R sendiri | R sendiri |
+| Logout | — | U sesi | U sesi | U sesi |
 | M1 paket | R aktif | CRUD | R aktif | R aktif |
-| M2 jenis | R* | CRUD | R* | R* |
+| M2 jenis hewan | R* | CRUD | R* | R* |
 | M3 kamar | — | CRUD | R* | R* |
-| T1 booking | — | R | CR miliknya | R terbatas |
-| T2 keputusan | — | RU | R miliknya | R terkonfirmasi |
-| T3 check-in | — | R | R miliknya | CRU melalui check-in |
-| T4, T5, laporan | — | Belum tersedia | Belum tersedia | Belum tersedia |
+| T1 booking | — | R | CR miliknya | R terbatas* |
+| T2 konfirmasi / penolakan | — | RU | R status miliknya* | R booking confirmed* |
+| T3 check-in | — | R informasi* | R status miliknya* | RU booking + kondisi awal |
+| T4 check-out | — | R status booking* | R status miliknya* | CR checkout melalui proses T4 |
+| T5 pembayaran | — | RU verifikasi | CR miliknya | — |
+| Laporan Query Builder | — | R | — | — |
 
-*Informasi terkait di katalog/form/booking, bukan hak membuka route admin. Keeper adalah role tambahan; pastikan dosen mengizinkan empat tingkat akses (Guest + tiga role login). Rencana matriks T4/T5 tersedia pada dokumen terpisah.
+R* = informasi melalui halaman yang diizinkan. Lihat matriks lengkap untuk route dan batasan.
 
 ## Instalasi baru (Windows / PowerShell)
 
-Prasyarat: PHP >= 8.2 (ikuti kebutuhan composer.lock), Composer, Git, PostgreSQL, `pdo_pgsql`, `pdo_sqlite` untuk tes, serta ekstensi PHP yang diminta Composer/PHPUnit. CSS lokal tidak memerlukan npm untuk tampilan saat ini. Foto/font dari internet dapat memerlukan koneksi; siapkan aset lokal berizin sebelum demo offline.
-
-Gunakan akun GitHub yang sudah memperoleh akses repository. Untuk instalasi **baru**:
+Prasyarat: Git, Composer, PHP minimal 8.2 sesuai composer.json dan composer.lock, PostgreSQL, ekstensi pdo_pgsql dan pdo_sqlite (tes), ekstensi lain sesuai kebutuhan Composer. GitHub repository harus dapat diakses oleh akun yang digunakan. Layout saat ini memakai CSS publik langsung (tidak memerlukan npm untuk halaman yang tersedia). Foto/font eksternal mungkin membutuhkan internet.
 
 ```powershell
 git clone -b develop https://github.com/mohilhammaulana/petcare.git
@@ -71,7 +84,7 @@ Copy-Item .env.example .env
 php artisan key:generate
 ```
 
-Buat database PostgreSQL **kosong** melalui pgAdmin, misalnya `petcare_integrasi`. Isi `.env` dengan kredensial PostgreSQL milik sendiri (jangan commit atau bagikan).
+Untuk instalasi bersih, buat database PostgreSQL kosong melalui pgAdmin, contoh `petcare_demo_baru`. Ubah konfigurasi `.env` sesuai kredensial lokal (jangan commit file ini):
 
 ```ini
 APP_ENV=local
@@ -79,34 +92,24 @@ APP_URL=http://127.0.0.1:9876
 DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
 DB_PORT=5432
-DB_DATABASE=petcare_integrasi
+DB_DATABASE=petcare_demo_baru
 DB_USERNAME=postgres
-DB_PASSWORD=
+DB_PASSWORD=isi_password_lokal
 ```
 
-Isi DB_PASSWORD sesuai pengaturan lokal, sesuaikan username bila berbeda. Pastikan DB_URL tidak menimpa konfigurasi tersebut. Jangan impor `database/mysql_petcare.sql` (artefak MySQL lama).
-
 ```powershell
-php artisan config:clear
-php artisan tinker --execute="dump(config('database.default'), DB::connection()->getDatabaseName());"
-```
-
-Pastikan `pgsql` dan nama database baru benar. Untuk database kosong saja:
-
-```powershell
+php artisan optimize:clear
 php artisan migrate --seed
 php artisan storage:link
 php artisan migrate:status
 php -S 127.0.0.1:9876 -t public
 ```
 
-Buka http://127.0.0.1:9876. Jangan tutup terminal server. Jika storage link sudah ada, periksa targetnya. Alternatif server: `php artisan serve --host=127.0.0.1 --port=9876` apabila berfungsi di laptop masing-masing.
+Buka http://127.0.0.1:9876/ . Jika storage link sudah ada, tidak perlu dibuat ulang. Gunakan `php artisan serve --port=9876` sebagai alternatif. Jika menggunakan port lain, sesuaikan APP_URL.
 
-### Instalasi yang sudah ada
+Seeder memanggil RoleSeeder, UserSeeder, AnimalTypeSeeder, CarePackageSeeder, RoomSeeder. Pada database kosong: 3 role login, 3 akun, 3 jenis hewan, 9 paket, 9 kamar. Data transaksi dibuat melalui UI saat demo; tidak disediakan oleh seeder utama.
 
-Jangan salin `.env.example` menimpa `.env` lama, jangan membuat ulang APP_KEY, jangan hapus `.git` atau menjalankan `migrate:fresh`. Backup data, cek `git status`, `git fetch origin`, dan tinjau migration pending sebelum `php artisan migrate`. Seeder hanya dijalankan bila diperlukan setelah meninjau dampaknya. Database lama `petcare_db` tidak otomatis dipindahkan ke `petcare_integrasi`.
-
-## Akun seeder khusus local/testing
+### Akun demo lokal
 
 | Role | Email | Password demo |
 |---|---|---|
@@ -114,25 +117,31 @@ Jangan salin `.env.example` menimpa `.env` lama, jangan membuat ulang APP_KEY, j
 | Pengguna | pengguna@petcare.test | Pengguna123! |
 | Keeper | keeper@petcare.test | Keeper123! |
 
-Akun sudah ada tidak otomatis direset. Password demo bukan kredensial produksi. Registrasi selalu memberi role `pengguna`.
+Akun ini hanya di-seed pada APP_ENV local/testing. UserSeeder menggunakan firstOrCreate dan tidak mereset password akun lama. Jangan gunakan password demo di produksi.
 
-## Halaman utama
+### Memperbarui project yang sudah ada
 
-`/`, `/login`, `/register`, `/paket`, `/dashboard`, `/admin/care-packages`, `/admin/animal-types`, `/admin/rooms`, `/admin/bookings`, `/pengguna/bookings`, `/keeper/check-ins`.
+Periksa perubahan lokal dengan `git status`; simpan pekerjaan yang belum di-commit secara terpisah. Pada develop yang bersih, jalankan `git pull --ff-only origin develop`, `composer install`, `php artisan optimize:clear` dan `php artisan migrate:status`. Cadangkan database sebelum `php artisan migrate`. Jangan menjalankan migrate:fresh pada database berisi data penting. Jangan menyalin .env dari komputer lain.
 
-## Pengujian
-
-Pastikan `phpunit.xml` menggunakan `DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`, `DB_URL` kosong dan foreign keys aktif. Jalankan di terminal lain:
+## Testing
 
 ```powershell
 php artisan optimize:clear
-php artisan view:cache
-php artisan route:list
 php artisan test
 ```
 
-Baseline yang dilaporkan: 28 tests / 263 assertions. SQLite tidak membuktikan penguncian baris PostgreSQL; verifikasi manual dan uji transaksi paralel pada database PostgreSQL uji terpisah diperlukan. Lihat checklist untuk skenario demo T1–T3.
+phpunit.xml memaksa SQLite in-memory untuk memisahkan pengujian dari PostgreSQL utama. Terdapat 58 fungsi test setelah patch 01–04. Bukti terakhir 52 passed, 328 assertions; target 58 passed belum diverifikasi di laptop kelompok. Catat hasil aktual di sini setelah menjalankan ulang. Pengujian SQLite tidak menggantikan pengujian PostgreSQL, termasuk lockForUpdate dan ekspresi SQL laporan.
 
-## Git workflow
+## Demo singkat
 
-`develop` adalah fondasi integrasi. Branch per anggota: `feature/anggota1`–`feature/anggota4`. Branch `main` hanya untuk rilis final setelah rekonsiliasi versi lama dan review. Jangan force push atau merge versi lama tanpa audit. Commit hanya file terkait, jangan `.env`, log, vendor, atau dump data pribadi. Setiap perubahan diajukan melalui PR ke develop. Simpan bukti review dan kontribusi aktual.
+1. Login Admin: periksa CRUD master dan proteksi penghapusan.
+2. Login Pengguna: pesan satu kamar dan paket sesuai jenis; tanggal masuk hari ini, tanggal keluar setelahnya.
+3. Login Admin: konfirmasi booking pending.
+4. Login Keeper: check-in, isi kondisi awal per hewan; cek status kamar occupied.
+5. Login Keeper: check-out, isi kondisi akhir; cek booking checked_out dan kamar available bila kosong.
+6. Login Pengguna: ajukan pembayaran manual simulasi.
+7. Login Admin: konfirmasi pembayaran dan lihat laporan; booking completed. Uji penolakan dan pengajuan ulang pada booking lain.
+
+## Git dan pengumpulan
+
+Branch develop merupakan basis integrasi. Penyempurnaan melalui feature/finalisasi-uas dan PR setelah review dan tes lulus. Pastikan versi main yang lama tidak menimpa develop; lakukan rekonsiliasi dengan tim sebelum rilis. Jangan commit .env, vendor, node_modules, log, kredensial atau patch lokal. Buat arsip source dari commit final menggunakan git archive setelah memeriksa file tracked. Docker opsional, bukan syarat wajib.

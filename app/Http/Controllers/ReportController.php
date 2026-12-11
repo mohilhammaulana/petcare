@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
 use App\Models\Payment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -91,7 +92,7 @@ class ReportController extends Controller
         $packages = DB::table('bookings AS b')
             ->join('booking_details AS bd', 'bd.booking_id', '=', 'b.id')
             ->join('care_packages AS cp', 'cp.id', '=', 'bd.care_package_id')
-            ->where('b.status', '!=', 'rejected')
+            ->where('b.status', '!=', Booking::STATUS_REJECTED)
             ->select('cp.id', 'cp.name')
             ->selectRaw('COUNT(bd.id) AS jumlah_hewan')
             ->selectRaw('SUM(bd.duration) AS total_hari')
@@ -101,22 +102,23 @@ class ReportController extends Controller
             ->get();
 
         // 5. Rekap penggunaan kamar: left join supaya kamar yang belum
-        // pernah dipakai tetap tampil dengan nilai 0.
+        // pernah dipesan tetap tampil dengan nilai 0. Durasi adalah hari
+        // reservasi, bukan lama penitipan aktual. Satu booking dihitung sekali.
         $rooms = DB::table('rooms AS r')
             ->join('animal_types AS atp', 'atp.id', '=', 'r.animal_type_id')
             ->leftJoin('bookings AS b', function ($join) {
                 $join->on('b.room_id', '=', 'r.id')
                     ->whereIn('b.status', [
-                        'confirmed',
-                        'checked_in',
-                        'checked_out',
-                        'awaiting_verification',
-                        'completed',
+                        Booking::STATUS_CONFIRMED,
+                        Booking::STATUS_CHECKED_IN,
+                        Booking::STATUS_CHECKED_OUT,
+                        Booking::STATUS_AWAITING_VERIFICATION,
+                        Booking::STATUS_COMPLETED,
                     ]);
             })
             ->select('r.code', 'r.name', 'r.status', 'atp.name AS jenis')
             ->selectRaw('COUNT(b.id) AS jumlah_pemesanan')
-            ->selectRaw('COALESCE(SUM(b.end_date - b.start_date), 0) AS total_hari')
+            ->selectRaw('COALESCE(SUM(' . $this->roomDaysExpression() . '), 0) AS total_hari')
             ->groupBy('r.id', 'r.code', 'r.name', 'r.status', 'atp.name')
             ->orderByDesc('jumlah_pemesanan')
             ->orderBy('r.code')
@@ -134,6 +136,17 @@ class ReportController extends Controller
             'from',
             'to'
         ));
+    }
+
+    // PostgreSQL memakai kolom DATE; SQLite dapat menyimpan tanggal
+    // sebagai teks dengan jam. Normalisasi ke tanggal sebelum menghitung.
+    private function roomDaysExpression(): string
+    {
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            return '(b.end_date - b.start_date)';
+        }
+
+        return 'CAST(julianday(date(b.end_date)) - julianday(date(b.start_date)) AS INTEGER)';
     }
 
     // Ekspresi bulan (WIB). Aplikasi memakai PostgreSQL; cabang lain hanya

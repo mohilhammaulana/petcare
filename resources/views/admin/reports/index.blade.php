@@ -5,19 +5,12 @@
 @section('content')
 
 @php
-    $bookingStatuses = [
-        'pending' => 'Menunggu Konfirmasi',
-        'confirmed' => 'Dikonfirmasi',
-        'rejected' => 'Ditolak',
-        'checked_in' => 'Dalam Penitipan',
-        'checked_out' => 'Sudah Diambil',
-        'awaiting_verification' => 'Verifikasi Pembayaran',
-        'completed' => 'Selesai',
-    ];
+    $bookingStatuses = \App\Models\Booking::STATUS_LABELS;
 
     $roomStatuses = [
         'available' => 'Tersedia',
         'occupied' => 'Terisi',
+        'maintenance' => 'Dalam Perawatan',
     ];
 
     $rupiah = fn ($value) => 'Rp' . number_format((float) $value, 2, ',', '.');
@@ -196,7 +189,7 @@
 
 <div class="panel">
     <h2>Rekap Penggunaan Kamar</h2>
-    <p class="muted">Pemesanan yang menunggu konfirmasi atau ditolak tidak dihitung.</p>
+    <p class="muted">Pemesanan yang menunggu konfirmasi atau ditolak tidak dihitung. Total hari reservasi adalah selisih tanggal akhir dan awal pemesanan (bukan durasi penitipan aktual). Rekap ini mencakup semua waktu.</p>
 
     @if($rooms->isEmpty())
         <p class="muted">Belum ada kamar.</p>
@@ -210,7 +203,7 @@
                         <th>Jenis Hewan</th>
                         <th>Status Kamar</th>
                         <th>Jumlah Pemesanan</th>
-                        <th>Total Hari Terpakai</th>
+                        <th>Total Hari Reservasi</th>
                     </tr>
                 </thead>
                 <tbody>

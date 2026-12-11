@@ -12,6 +12,19 @@ class Booking extends Model
     public const STATUS_CONFIRMED = 'confirmed';
     public const STATUS_REJECTED = 'rejected';
     public const STATUS_CHECKED_IN = 'checked_in';
+    public const STATUS_CHECKED_OUT = 'checked_out';
+    public const STATUS_AWAITING_VERIFICATION = 'awaiting_verification';
+    public const STATUS_COMPLETED = 'completed';
+
+    public const STATUS_LABELS = [
+        self::STATUS_PENDING => 'Menunggu Konfirmasi',
+        self::STATUS_CONFIRMED => 'Dikonfirmasi',
+        self::STATUS_REJECTED => 'Ditolak',
+        self::STATUS_CHECKED_IN => 'Dalam Penitipan',
+        self::STATUS_CHECKED_OUT => 'Sudah Diambil',
+        self::STATUS_AWAITING_VERIFICATION => 'Verifikasi Pembayaran',
+        self::STATUS_COMPLETED => 'Selesai',
+    ];
 
     protected $fillable = [
         'booking_code',
